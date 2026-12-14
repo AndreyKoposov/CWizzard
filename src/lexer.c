@@ -4,12 +4,17 @@
 #include "lexer.h"
 
 
+void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row) {
+    Token token = {type, value, row};
+    vecpush(tokens, &token);
+}
+
 int parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
 
     size_t len = strlen(str);
     char c = 0;
-    int row = 0;
+    int row = 1;
     Vector* value = NULL;
     TokenType type = 0;
     char terminator = '\0';
@@ -64,18 +69,19 @@ int parse(char* str, Vector* tokens) {
         // EOL
         else if (c == '\n') {
             type = EOL;
+            _add_token(tokens, EOL, NULL, row);
             row++;
 
             int spaces = 0;
             while (++i < len && str[i] == ' ') {
                 spaces++;
                 if (spaces == 4) {
-                    Token token = {TAB, NULL, row};
-                    vecpush(tokens, &token);
+                    _add_token(tokens, TAB, NULL, row);
                     spaces = 0;
                 }
             }
             i--;
+            continue;
         }
         // TAB
         else if (c == '\t') {
@@ -104,15 +110,13 @@ int parse(char* str, Vector* tokens) {
             continue;
         }
         else {
-            return -1;
+            return row;
         }
 
-        Token token = {type, value, row};
-        vecpush(tokens, &token);
+        _add_token(tokens, type, value, row);
     }
 
-    Token token = {EOI, NULL, row};
-    vecpush(tokens, &token);
+    _add_token(tokens, EOI, NULL, row);
 
     return 0;
 }

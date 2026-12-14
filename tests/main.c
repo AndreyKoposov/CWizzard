@@ -17,6 +17,8 @@ int main() {
     if (lexerS == NULL) cleanup();
 
     if (!CU_add_test(lexerS, "Test #1", test_1)) cleanup();
+    if (!CU_add_test(lexerS, "Test #2", test_2)) cleanup();
+    if (!CU_add_test(lexerS, "Test #3", test_3)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();
