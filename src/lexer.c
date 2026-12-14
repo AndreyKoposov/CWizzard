@@ -12,15 +12,19 @@ int parse(char* str, Vector* tokens) {
     int row = 0;
     Vector* value = NULL;
     TokenType type = 0;
+    char terminator = '\0';
+
     for (size_t i = 0; i < len; i++) {
         c = str[i];
+        value = NULL;
         // IDENT
         if (isalpha(c)) {
             value = vector(sizeof(char), NULL, NULL);
             type = IDENT;
             do
                 vecpush(value, &str[i++]);
-            while (i < len && isalpha(str[i]) && isdigit(str[i]));
+            while (i < len && (isalpha(str[i]) || isdigit(str[i])));
+            vecpush(value, &terminator);
             i--;
         }
         // NUMBER
@@ -30,6 +34,7 @@ int parse(char* str, Vector* tokens) {
             do
                 vecpush(value, &str[i++]);
             while (i < len && isdigit(str[i]));
+            vecpush(value, &terminator);
             i--;
         }
         // LEFT ROUND BRACKET
@@ -80,8 +85,9 @@ int parse(char* str, Vector* tokens) {
         else if (c == '"') {
             type = STRING;
             value = vector(sizeof(char), NULL, NULL);
-            while (++i < len && str[i] != '"');
+            while (++i < len && str[i] != '"')
                 vecpush(value, &str[i]);
+            vecpush(value, &terminator);
         }
         // ASSIGN
         else if (c == '=') {
@@ -97,11 +103,16 @@ int parse(char* str, Vector* tokens) {
             i--;
             continue;
         }
+        else {
+            return -1;
+        }
 
         Token token = {type, value, row};
         vecpush(tokens, &token);
     }
 
-    Token token = {EOF, NULL, row};
+    Token token = {EOI, NULL, row};
     vecpush(tokens, &token);
+
+    return 0;
 }
