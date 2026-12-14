@@ -23,6 +23,7 @@ int main() {
     if (!CU_add_test(lexerS, "#5", test_5)) cleanup();
     if (!CU_add_test(lexerS, "#6", test_6)) cleanup();
     if (!CU_add_test(lexerS, "#7", test_7)) cleanup();
+    if (!CU_add_test(lexerS, "#8", test_8)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

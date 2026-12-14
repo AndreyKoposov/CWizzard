@@ -372,3 +372,74 @@ void test_7(void) {
     }
     vecdes(tokens);
 }
+// UNTABS
+void test_8(void) {
+    // Arrange
+    char* str = "app = exe\n"
+                "\t    app = exe\n"
+                "app = exe";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+
+    // Act
+    int status = lexer_parse(str, tokens);
+
+    // Assert
+    CU_ASSERT_EQUAL(vecsize(tokens), 16);
+    CU_ASSERT_EQUAL(status, 0);
+
+    Token token1 = *(Token*)vecat(tokens, 0);
+    CU_ASSERT_EQUAL(token1.type, IDENT);
+
+    Token token2 = *(Token*)vecat(tokens, 1);
+    CU_ASSERT_EQUAL(token2.type, ASSIGN);
+
+    Token token3 = *(Token*)vecat(tokens, 2);
+    CU_ASSERT_EQUAL(token3.type, IDENT);
+
+    Token token4 = *(Token*)vecat(tokens, 3);
+    CU_ASSERT_EQUAL(token4.type, EOL);
+
+    Token token5 = *(Token*)vecat(tokens, 4);
+    CU_ASSERT_EQUAL(token5.type, TAB);
+
+    Token token6 = *(Token*)vecat(tokens, 5);
+    CU_ASSERT_EQUAL(token6.type, TAB);
+
+    Token token7 = *(Token*)vecat(tokens, 6);
+    CU_ASSERT_EQUAL(token7.type, IDENT);
+
+    Token token8 = *(Token*)vecat(tokens, 7);
+    CU_ASSERT_EQUAL(token8.type, ASSIGN);
+
+    Token token9 = *(Token*)vecat(tokens, 8);
+    CU_ASSERT_EQUAL(token9.type, IDENT);
+
+    Token token10 = *(Token*)vecat(tokens, 9);
+    CU_ASSERT_EQUAL(token10.type, EOL);
+
+    Token token11 = *(Token*)vecat(tokens, 10);
+    CU_ASSERT_EQUAL(token11.type, UNTAB);
+
+    Token token12 = *(Token*)vecat(tokens, 11);
+    CU_ASSERT_EQUAL(token12.type, UNTAB);
+
+    Token token13 = *(Token*)vecat(tokens, 12);
+    CU_ASSERT_EQUAL(token13.type, IDENT);
+
+    Token token14 = *(Token*)vecat(tokens, 13);
+    CU_ASSERT_EQUAL(token14.type, ASSIGN);
+
+    Token token15 = *(Token*)vecat(tokens, 14);
+    CU_ASSERT_EQUAL(token15.type, IDENT);
+
+    Token token16 = *(Token*)vecat(tokens, 15);
+    CU_ASSERT_EQUAL(token16.type, EOI);
+
+    // Clean
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token token = *(Token*)vecat(tokens, i);
+        if (token.value)
+            vecdes(token.value);
+    }
+    vecdes(tokens);
+}

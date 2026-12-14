@@ -15,14 +15,19 @@ void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row) {
 int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
 
+    // Str length
     size_t len = strlen(str);
+    // counters
     char c = 0;
     int row = 1;
+    int tabs_global = 0;
+    // Token data
     Vector* value = NULL;
     TokenType type = 0;
+    // Terminator
     char terminator = '\0';
+    // Begin state 
     bool begin = true;
-    int tabs_global = 0;
 
     for (size_t i = 0; i < len; i++) {
         c = str[i];
@@ -43,22 +48,21 @@ int lexer_parse(char* str, Vector* tokens) {
             }
             // Считаем число полных табуляций
             tabs_local = spaces / TAB_SPACES;
-            tabs_local -= tabs_global;
-            // Если больше - добавляем TAB, если меньше - убираем TAB, если столько же - оставляем как есть
-            if (tabs_local > 0) {
-                for (int j = 0; j < tabs_local; j++)
+            // Вычисляем разницу между глобальным и локальным количеством табов
+            int diff = tabs_local - tabs_global;
+            // Если больше - добавляем TABы, если меньше - убираем TABы, если столько же - оставляем как есть
+            // TABS
+            if (diff >= 0) {
+                for (int j = 0; j < diff + tabs_global; j++)
                     _add_token(tokens, TAB, NULL, row);
             }
-            if (tabs_local < 0) {
-                for (int j = 0; j < -tabs_local; j++)
+            // UNTABS
+            if (diff < 0) {
+                for (int j = 0; j < -diff; j++)
                     _add_token(tokens, UNTAB, NULL, row);
             }
-            if (tabs_local == 0) {
-                for (int j = 0; j < tabs_global; j++)
-                    _add_token(tokens, TAB, NULL, row);
-            }
             // Увеличиваем/уменьшаем число табуляций в коде
-            tabs_global += tabs_local;
+            tabs_global += diff;
             i--;
             begin = false;
             continue;
