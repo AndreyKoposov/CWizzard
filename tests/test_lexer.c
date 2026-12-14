@@ -261,7 +261,7 @@ void test_5(void) {
 // Error
 void test_6(void) {
     // Arrange
-    char* str = "app = exe\n*";
+    char* str = "app = exe\n@";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
 
     // Act

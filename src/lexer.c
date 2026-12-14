@@ -11,6 +11,16 @@ void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row) {
     vecpush(tokens, &token);
 }
 
+bool _isoperator(char c) {
+    if (c == '!' || c == '+' || 
+        c == '-' || c == '/' ||
+        c == '*' || c == '%' ||
+        c == '<' || c == '>')
+        return true;
+    else
+        return false;
+}
+
 // returns: 0 on success, -1 on error, n > 0 on unexpected token, where n is line number
 int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
@@ -37,7 +47,6 @@ int lexer_parse(char* str, Vector* tokens) {
         if (begin) {
             int tabs_local = 0;
             int spaces = 0;
-
             // Считаем число пробелов
             while (i < len && (str[i] == ' ' || str[i] == '\t')) {
                 if (str[i] == ' ')
@@ -54,11 +63,9 @@ int lexer_parse(char* str, Vector* tokens) {
             // TABS
             for (int j = 0; j < diff + tabs_global; j++)
                 _add_token(tokens, TAB, NULL, row);
-            // UNTABS
-            if (diff < 0) {
-                for (int j = 0; j < -diff; j++)
-                    _add_token(tokens, UNTAB, NULL, row);
-            }
+            // UNTABS (Если diff положительный, то для -diff j всегда будет больше)
+            for (int j = 0; j < -diff; j++)
+                _add_token(tokens, UNTAB, NULL, row);
             // Увеличиваем/уменьшаем число табуляций в коде
             tabs_global += diff;
             i--;
@@ -128,12 +135,14 @@ int lexer_parse(char* str, Vector* tokens) {
         else if (c == '=') {
             type = ASSIGN;
         }
-        // TAB
-        else if (c == '\t') {
-            continue;
+        // OPERATOR
+        else if (_isoperator(c)) {
+            type = OPERATOR;
+            value = vector(sizeof(char), NULL, NULL);
+            vecpush(value, &c);
         }
-        // SPACE
-        else if (c == ' ') {
+        // TO SKIP
+        else if (c == '\t' || c == '\r' || c == ' ') {
             continue;
         }
         // COMMENT
