@@ -16,9 +16,12 @@ int main() {
     lexerS = CU_add_suite("Lexer", NULL, NULL);
     if (lexerS == NULL) cleanup();
 
-    if (!CU_add_test(lexerS, "Test #1", test_1)) cleanup();
-    if (!CU_add_test(lexerS, "Test #2", test_2)) cleanup();
-    if (!CU_add_test(lexerS, "Test #3", test_3)) cleanup();
+    if (!CU_add_test(lexerS, "#1", test_1)) cleanup();
+    if (!CU_add_test(lexerS, "#2", test_2)) cleanup();
+    if (!CU_add_test(lexerS, "#3", test_3)) cleanup();
+    if (!CU_add_test(lexerS, "#4", test_4)) cleanup();
+    if (!CU_add_test(lexerS, "#5", test_5)) cleanup();
+    if (!CU_add_test(lexerS, "#6", test_6)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

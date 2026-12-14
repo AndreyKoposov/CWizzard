@@ -16,6 +16,7 @@ typedef struct token {
     size_t row;
 } Token;
 
-int parse(char* str, Vector* tokens);
+int lexer_parse(char* str, Vector* tokens);
+
 
 #endif

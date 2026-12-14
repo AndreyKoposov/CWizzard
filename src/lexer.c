@@ -3,13 +3,16 @@
 
 #include "lexer.h"
 
+#define TAB_SPACES 4
+
 
 void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row) {
     Token token = {type, value, row};
     vecpush(tokens, &token);
 }
 
-int parse(char* str, Vector* tokens) {
+// returns: 0 on success, -1 on error, n > 0 on unexpected token, where n is line number
+int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
 
     size_t len = strlen(str);
@@ -75,7 +78,7 @@ int parse(char* str, Vector* tokens) {
             int spaces = 0;
             while (++i < len && str[i] == ' ') {
                 spaces++;
-                if (spaces == 4) {
+                if (spaces == TAB_SPACES) {
                     _add_token(tokens, TAB, NULL, row);
                     spaces = 0;
                 }
@@ -109,6 +112,7 @@ int parse(char* str, Vector* tokens) {
             i--;
             continue;
         }
+        // Unexpected token
         else {
             return row;
         }
