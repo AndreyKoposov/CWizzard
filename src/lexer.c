@@ -21,10 +21,48 @@ int lexer_parse(char* str, Vector* tokens) {
     Vector* value = NULL;
     TokenType type = 0;
     char terminator = '\0';
+    bool begin = true;
+    int tabs_global = 0;
 
     for (size_t i = 0; i < len; i++) {
         c = str[i];
         value = NULL;
+
+        // Line begin
+        if (begin) {
+            int tabs_local = 0;
+            int spaces = 0;
+
+            // Считаем число пробелов
+            while (i < len && (str[i] == ' ' || str[i] == '\t')) {
+                if (str[i] == ' ')
+                    spaces++;
+                else
+                    spaces += 4;
+                i++;
+            }
+            // Считаем число полных табуляций
+            tabs_local = spaces / TAB_SPACES;
+            tabs_local -= tabs_global;
+            // Если больше - добавляем TAB, если меньше - убираем TAB, если столько же - оставляем как есть
+            if (tabs_local > 0) {
+                for (int j = 0; j < tabs_local; j++)
+                    _add_token(tokens, TAB, NULL, row);
+            }
+            if (tabs_local < 0) {
+                for (int j = 0; j < -tabs_local; j++)
+                    _add_token(tokens, UNTAB, NULL, row);
+            }
+            if (tabs_local == 0) {
+                for (int j = 0; j < tabs_global; j++)
+                    _add_token(tokens, TAB, NULL, row);
+            }
+            // Увеличиваем/уменьшаем число табуляций в коде
+            tabs_global += tabs_local;
+            i--;
+            begin = false;
+            continue;
+        }
         // IDENT
         if (isalpha(c)) {
             value = vector(sizeof(char), NULL, NULL);
@@ -71,24 +109,10 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // EOL
         else if (c == '\n') {
-            type = EOL;
             _add_token(tokens, EOL, NULL, row);
             row++;
-
-            int spaces = 0;
-            while (++i < len && str[i] == ' ') {
-                spaces++;
-                if (spaces == TAB_SPACES) {
-                    _add_token(tokens, TAB, NULL, row);
-                    spaces = 0;
-                }
-            }
-            i--;
+            begin = true;
             continue;
-        }
-        // TAB
-        else if (c == '\t') {
-            type = TAB;
         }
         // STRING
         else if (c == '"') {
@@ -101,6 +125,10 @@ int lexer_parse(char* str, Vector* tokens) {
         // ASSIGN
         else if (c == '=') {
             type = ASSIGN;
+        }
+        // TAB
+        else if (c == '\t') {
+            continue;
         }
         // SPACE
         else if (c == ' ') {
@@ -118,6 +146,7 @@ int lexer_parse(char* str, Vector* tokens) {
         }
 
         _add_token(tokens, type, value, row);
+        begin = false;
     }
 
     _add_token(tokens, EOI, NULL, row);
