@@ -1,7 +1,8 @@
 #include <string.h>
-#include "cstructsv2/structs/vector.h"
 
 #include "lexer.h"
+#include "parser.h"
+#include "ast.h"
 
 
 static Vector* _tokens = NULL;
@@ -25,156 +26,179 @@ Token* _look_n(size_t n) {
     return vecat(_tokens, i+n);
 }
 
-int _program();     // statement* EOI
-int _statement();   // assign | expr
-int _assign();      // IDENT ASSIGN expr EOL
-int _expr();        // term (OPERATOR term)*
-int _term();        // primary (DOT IDENT)*
-int _primary();     // STRING | NUMBER | IDENT | (expr) | [expr]
+Vector* _program();     // statement* EOI
+ANode* _statement();   // assign | expr
+ANode* _assign();      // IDENT ASSIGN expr EOL
+ANode* _expr();        // term (OPERATOR term)*
+ANode* _term();        // primary (DOT IDENT)*
+ANode* _primary();     // STRING | NUMBER | IDENT | (expr) | [expr]
 
-int _operator() {
+char* _operator() {
     Token* oper = _eat_curr();
     if (!oper || (oper->type != OPERATOR && oper->type != OR && oper->type != AND))
-        return -1;
+        return NULL;
 
-    char* value = _get_value(oper->value);
-    if (strcmp(value, "==") == 0) {
-
-    }
-    else if (strcmp(value, "<") == 0) {
-
-    }
-    else if (strcmp(value, ">") == 0) {
-
-    } 
-    else if (strcmp(value, "<=") == 0) {
-
-    } 
-    else if (strcmp(value, ">=") == 0) {
-
-    }
-    else if (oper->type == AND) {
-
+    if (oper->type == AND) {
+        return "and";
     } 
     else if (oper->type == OR) {
-
-    } 
-    else
-        return -1;
-
-    return 0;
+        return "or";
+    }
+    else {
+        char* value = _get_value(oper->value);
+        return value;
+    }
 }
 
-int _primary() {
+ANode* _primary() {
     Token* curr = _eat_curr();
+    if (!curr) return NULL;
+
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) return NULL;
 
     if (curr->type == IDENT) {
-
+        node->type = N_IDE;
+        node->node.ident.value = _get_value(curr->value);
     }
     else if (curr->type == STRING) {
-        
+        node->type = N_STR;
+        node->node.ident.value = _get_value(curr->value);
     }
     else if (curr->type == NUMBER) {
-        
+        node->type = N_NUM;
+        node->node.ident.value = _get_value(curr->value);
     }
     else if (curr->type == R_BRACKET_L) {
-        _expr();
+        node = _expr();
 
         Token* br = _eat_curr();
         if (!br || br->type != R_BRACKET_R)
             return -1;
     }
     else if (curr->type == S_BRACKET_L) {
-        _expr();
+        node = _expr();
 
         Token* br = _eat_curr();
         if (!br || br->type != S_BRACKET_R)
             return -1;
     }
 
-    return 0;
+    return node;
 }
 
-int _term() {
-    _primary();
+ANode* _term() {
+    ANode* node = _primary();
+
+    ANode* dot_node = malloc(sizeof(ANode));
+    if (!dot_node) return NULL;
+
+    dot_node->node.dot.value = node;
 
     while (_look_n(0)->type == DOT) {
         Token* dot = _eat_curr();
         if (!dot || dot->type != DOT)
-            return -1;
+            return NULL;
 
         Token* ident = _eat_curr();
         if (!ident || ident->type !=IDENT)
-            return -1;
+            return NULL;
+
+        ANode* field = malloc(sizeof(ANode));
+        if (!field) return NULL;
+
+        dot_node->node.dot.field = field;
     }
 
-    return 0;
+    return node;
 }
 
-int _expr() { 
-    _term();
+ANode* _expr() { 
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) return NULL;
+
+    node->node.binop.left = _term();
 
     Token* curr = _look_n(0);
-    if (!curr) return -1;
+    if (!curr) return NULL;
 
     while (curr->type == OPERATOR || 
            curr->type == AND || 
            curr->type == OR) 
     {
-        _operator();
-        _term();
+        node->node.binop.op = _operator();
+        node->node.binop.right = _term();
     }
 
-    return 0;
+    return node;
 }
 
-int _assign() {
+ANode* _assign() {
     Token* ident = _eat_curr();
     if (!ident || ident->type != IDENT)
         return -1;
+
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) return NULL;
+
+    node->type = N_IDE;
+    node->node.assign.name = _get_value(ident->value);
 
     Token* assign = _eat_curr();
     if (!assign || assign->type != ASSIGN)
         return -1;
 
-   _expr();
+   node->node.assign.value = _expr();
 
     Token* eol = _eat_curr();
     if (!eol || eol->type != EOL)
-        return -1;
+        return NULL;
 
-    return 0;
+    return node;
 }
 
-int _statement() {
+ANode* _statement() {
     Token* next = _look_n(1);
-    if (!next) return -1;
+    if (!next) return NULL;
+
+    ANode* node = NULL;
 
     if (next->type == ASSIGN)
-        _assign();
+        node = _assign();
     else
-        _expr();
+        node = _expr();
 
-    return 0;
+    return node;
 }
 
-int _program() {
+Vector* _program() {
+    Vector* children = vector(sizeof(ANode*), NULL, NULL);
+
     Token* curr = _look_n(0);
+    ANode* node = NULL;
 
     while (curr->type != EOI) {
-        _statement();
+        node = _statement();
+        if (!node) return NULL;
+
+        vecpush(children, &node);
+
         curr = _look_n(0);
-        if (!curr) return -1;
+        if (!curr) return NULL;
     }
 
-    return 0;
+    return children;
 }
 
-int parser_parse(Vector* tokens) {
+ANode* parser_parse(Vector* tokens) {
     if (!tokens) return -1;
     _tokens = tokens;
     
-    _program();
+    ANode* head = ast_create();
+    if (!head) return NULL;
 
-    return 0;
+    Vector* children = _program();
+    head->node.program.children = children;
+
+    return head;
 }
