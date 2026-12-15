@@ -18,13 +18,14 @@ typedef struct node {
         struct { struct node* term_left; char* operator; struct node* right_left; } expr;
         struct { struct node* value; struct node* field; } dot;
 
-        struct { char* value; } number;
+        struct { int   value; } number;
         struct { char* value; } ident;
         struct { char* value; } string;
     } node;
 } ANode;
 
 ANode* ast_create();
+ANode* ast_print(ANode* head);
 
 
 #endif

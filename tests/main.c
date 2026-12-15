@@ -10,11 +10,14 @@ CU_ErrorCode cleanup() {
 
 int main() {
     CU_pSuite lexerS = NULL;
+    CU_pSuite parserS = NULL;
 
     if (CUE_SUCCESS != CU_initialize_registry()) return CU_get_error();
 
     lexerS = CU_add_suite("Lexer", NULL, NULL);
     if (lexerS == NULL) cleanup();
+    parserS = CU_add_suite("Parser", NULL, NULL);
+    if (parserS == NULL) cleanup();
 
     if (!CU_add_test(lexerS, "#1", test_1)) cleanup();
     if (!CU_add_test(lexerS, "#2", test_2)) cleanup();
@@ -28,6 +31,8 @@ int main() {
     if (!CU_add_test(lexerS, "#10", test_10)) cleanup();
     if (!CU_add_test(lexerS, "#11", test_11)) cleanup();
     if (!CU_add_test(lexerS, "#12", test_12)) cleanup();
+
+    if (!CU_add_test(parserS, "#1", test_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

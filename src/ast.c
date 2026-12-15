@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <cstructsv2/structs/list.h>
+
 #include "ast.h"
 
 
@@ -8,4 +11,54 @@ ANode* ast_create() {
     head->type = N_PROG;
 
     return head;
+}
+
+ANode* ast_print(ANode* head) {
+    Vector* children = head->node.program.children;
+    List* queue = list(sizeof(ANode*), NULL, NULL);
+
+    for (size_t i = 0; i < vecsize(children); i++) {
+        ANode* child = *(ANode**)vecat(children, i);
+        listpushb(queue, &child);
+    }
+    printf("\n\n1. program\n");
+
+    size_t counter = listsize(queue);
+    ANode* node;
+    while (listsize(queue) > 0) {
+        listpopf(queue, &node);
+
+        switch (node->type)
+        {
+        case N_ASSIGN:
+            printf("%zu. Assign %s\n", counter, node->node.assign.name);
+            listpushb(queue, &node->node.assign.value);
+            counter++;
+            break;
+        case N_BINOP:
+            printf("%zu. BINOP %s\n", counter, node->node.binop.op);
+            listpushb(queue, &node->node.binop.left);
+            listpushb(queue, &node->node.binop.right);
+            counter += 2;
+            break;
+        case N_DOT:
+            printf("%zu. DOT\n", counter);
+            listpushb(queue, &node->node.dot.value);
+            listpushb(queue, &node->node.dot.field);
+            counter += 2;
+            break;
+        case N_IDE:
+            printf("%zu. %s\n", counter, node->node.ident.value);
+            break;
+        case N_NUM:
+            printf("%zu. %d\n", counter, node->node.number.value);
+            break;
+        case N_STR:
+            printf("%zu. %s\n", counter, node->node.string.value);
+            break;
+        
+        default:
+            break;
+        }
+    }
 }
