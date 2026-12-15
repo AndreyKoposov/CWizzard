@@ -9,3 +9,4 @@ void test_8(void);
 void test_9(void);
 void test_10(void);
 void test_11(void);
+void test_12(void);

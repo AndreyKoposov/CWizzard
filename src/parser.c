@@ -25,9 +25,16 @@ Token* _look_n(size_t n) {
     return vecat(_tokens, i+n);
 }
 
+int _program();     // statement* EOI
+int _statement();   // assign | expr
+int _assign();      // IDENT ASSIGN expr EOL
+int _expr();        // term (OPERATOR term)*
+int _term();        // primary (DOT IDENT)*
+int _primary();     // STRING | NUMBER | IDENT | (expr) | [expr]
+
 int _operator() {
     Token* oper = _eat_curr();
-    if (!oper || (oper->type != OPERATOR && oper->type != IDENT))
+    if (!oper || (oper->type != OPERATOR && oper->type != OR && oper->type != AND))
         return -1;
 
     char* value = _get_value(oper->value);
@@ -46,18 +53,20 @@ int _operator() {
     else if (strcmp(value, ">=") == 0) {
 
     }
-    else if (strcmp(value, "and") == 0) {
+    else if (oper->type == AND) {
 
     } 
-    else if (strcmp(value, "or") == 0) {
+    else if (oper->type == OR) {
 
-    }
+    } 
     else
         return -1;
+
+    return 0;
 }
 
 int _primary() {
-    Token* curr = _look_n(0);
+    Token* curr = _eat_curr();
 
     if (curr->type == IDENT) {
 
@@ -69,7 +78,6 @@ int _primary() {
         
     }
     else if (curr->type == R_BRACKET_L) {
-        _eat_curr();
         _expr();
 
         Token* br = _eat_curr();
@@ -77,7 +85,6 @@ int _primary() {
             return -1;
     }
     else if (curr->type == S_BRACKET_L) {
-        _eat_curr();
         _expr();
 
         Token* br = _eat_curr();
@@ -107,7 +114,13 @@ int _term() {
 int _expr() { 
     _term();
 
-    while (_look_n(0)->type == OPERATOR || _look_n(0)->type == IDENT) {
+    Token* curr = _look_n(0);
+    if (!curr) return -1;
+
+    while (curr->type == OPERATOR || 
+           curr->type == AND || 
+           curr->type == OR) 
+    {
         _operator();
         _term();
     }
@@ -146,14 +159,13 @@ int _statement() {
 }
 
 int _program() {
-    Token* curr;
+    Token* curr = _look_n(0);
 
-    do {
+    while (curr->type != EOI) {
+        _statement();
         curr = _look_n(0);
         if (!curr) return -1;
-        
-        _statement();
-    } while (curr->type != EOI);
+    }
 
     return 0;
 }

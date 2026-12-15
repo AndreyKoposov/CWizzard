@@ -573,3 +573,52 @@ void test_11(void) {
     }
     vecdes(tokens);
 }
+
+// KEY WORDS
+void test_12(void) {
+    // Arrange
+    char* str = "if version <= 31 and version >= 35";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+
+    // Act
+    int status = lexer_parse(str, tokens);
+
+    // Assert
+    CU_ASSERT_EQUAL(vecsize(tokens), 9);
+    CU_ASSERT_EQUAL(status, 0);
+
+    Token token1 = *(Token*)vecat(tokens, 0);
+    CU_ASSERT_EQUAL(token1.type, IF);
+
+    Token token2 = *(Token*)vecat(tokens, 1);
+    CU_ASSERT_EQUAL(token2.type, IDENT);
+
+    Token token3 = *(Token*)vecat(tokens, 2);
+    CU_ASSERT_EQUAL(token3.type, OPERATOR);
+
+    Token token4 = *(Token*)vecat(tokens, 3);
+    CU_ASSERT_EQUAL(token4.type, NUMBER);
+
+    Token token5 = *(Token*)vecat(tokens, 4);
+    CU_ASSERT_EQUAL(token5.type, AND);
+
+    Token token6 = *(Token*)vecat(tokens, 5);
+    CU_ASSERT_EQUAL(token6.type, IDENT);
+
+    Token token7 = *(Token*)vecat(tokens, 6);
+    CU_ASSERT_EQUAL(token7.type, OPERATOR);
+
+    Token token8 = *(Token*)vecat(tokens, 7);
+    CU_ASSERT_EQUAL(token8.type, NUMBER);
+
+    Token token9 = *(Token*)vecat(tokens, 8);
+    CU_ASSERT_EQUAL(token9.type, EOI);
+
+    // Clean
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token token = *(Token*)vecat(tokens, i);
+        if (token.value)
+            vecdes(token.value);
+    }
+    vecdes(tokens);
+}

@@ -21,6 +21,23 @@ bool _isoperator(char c) {
         return false;
 }
 
+TokenType _get_keyword(char* value) {
+    if (strcmp(value, "or") == 0)
+        return OR;
+    else if (strcmp(value, "and") == 0)
+        return AND;
+    else if (strcmp(value, "in") == 0)
+        return IN;
+    else if (strcmp(value, "if") == 0)
+        return IF;
+    else if (strcmp(value, "for") == 0)
+        return FOR;
+    else if (strcmp(value, "not") == 0)
+        return NOT;
+    else
+        return IDENT;
+}
+
 // returns: 0 on success, -1 on error, n > 0 on unexpected token, where n is line number
 int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
@@ -75,12 +92,13 @@ int lexer_parse(char* str, Vector* tokens) {
         // IDENT
         if (isalpha(c)) {
             value = vector(sizeof(char), NULL, NULL);
-            type = IDENT;
             do
                 vecpush(value, &str[i++]);
             while (i < len && (isalpha(str[i]) || isdigit(str[i])));
             vecpush(value, &terminator);
             i--;
+
+            type = _get_keyword(vecat(value, 0));
         }
         // NUMBER
         else if (isdigit(c)) {
