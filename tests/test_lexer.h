@@ -7,3 +7,5 @@ void test_6(void);
 void test_7(void);
 void test_8(void);
 void test_9(void);
+void test_10(void);
+void test_11(void);

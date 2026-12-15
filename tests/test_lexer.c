@@ -504,3 +504,72 @@ void test_9(void) {
     }
     vecdes(tokens);
 }
+// LONG OPERATOR
+void test_10(void) {
+    // Arrange
+    char* str = "version >= 12 =";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+
+    // Act
+    int status = lexer_parse(str, tokens);
+
+    // Assert
+    CU_ASSERT_EQUAL(vecsize(tokens), 5);
+    CU_ASSERT_EQUAL(status, 0);
+
+    Token token1 = *(Token*)vecat(tokens, 0);
+    CU_ASSERT_EQUAL(token1.type, IDENT);
+
+    Token token2 = *(Token*)vecat(tokens, 1);
+    CU_ASSERT_EQUAL(token2.type, OPERATOR);
+
+    Token token3 = *(Token*)vecat(tokens, 2);
+    CU_ASSERT_EQUAL(token3.type, NUMBER);
+
+    Token token4 = *(Token*)vecat(tokens, 3);
+    CU_ASSERT_EQUAL(token4.type, ASSIGN);
+
+    Token token5 = *(Token*)vecat(tokens, 4);
+    CU_ASSERT_EQUAL(token5.type, EOI);
+
+    // Clean
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token token = *(Token*)vecat(tokens, i);
+        if (token.value)
+            vecdes(token.value);
+    }
+    vecdes(tokens);
+}
+// LONG EQUALS
+void test_11(void) {
+    // Arrange
+    char* str = "version == 12";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+
+    // Act
+    int status = lexer_parse(str, tokens);
+
+    // Assert
+    CU_ASSERT_EQUAL(vecsize(tokens), 4);
+    CU_ASSERT_EQUAL(status, 0);
+
+    Token token1 = *(Token*)vecat(tokens, 0);
+    CU_ASSERT_EQUAL(token1.type, IDENT);
+
+    Token token2 = *(Token*)vecat(tokens, 1);
+    CU_ASSERT_EQUAL(token2.type, OPERATOR);
+
+    Token token3 = *(Token*)vecat(tokens, 2);
+    CU_ASSERT_EQUAL(token3.type, NUMBER);
+
+    Token token4 = *(Token*)vecat(tokens, 3);
+    CU_ASSERT_EQUAL(token4.type, EOI);
+
+    // Clean
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token token = *(Token*)vecat(tokens, i);
+        if (token.value)
+            vecdes(token.value);
+    }
+    vecdes(tokens);
+}
