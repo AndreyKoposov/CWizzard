@@ -6,13 +6,13 @@
 
 
 typedef enum node_type {
-    N_NUM, N_STR, N_IDE, N_BINOP, N_ASSIGN, N_PROG
+    N_NUM, N_STR, N_IDE, N_BINOP, N_ASSIGN, N_PROG, N_DOT
 } NodeType;
 
 typedef struct node {
     NodeType type;
     union {
-        struct { char* name; Vector* children; } program;
+        struct { Vector* children; } program;
         struct { char* name; struct node* value; } assign;
         struct { struct node* left; char* op; struct node* right; } binop;
         struct { struct node* term_left; char* operator; struct node* right_left; } expr;
@@ -24,14 +24,7 @@ typedef struct node {
     } node;
 } ANode;
 
-ANode* ast_create() {
-    ANode* head = (ANode*)malloc(sizeof(ANode));
-
-    head->node.program.name = "program";
-    head->type = N_PROG;
-
-    return head;
-}
+ANode* ast_create();
 
 
 #endif

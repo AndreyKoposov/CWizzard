@@ -3,8 +3,10 @@
 
 #include "cstructsv2/structs/vector.h"
 
+#include "ast.h"
 
-int parser_parse(Vector* tokens);
+
+ANode* parser_parse(Vector* tokens);
 
 
 #endif
