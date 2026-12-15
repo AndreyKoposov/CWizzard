@@ -13,7 +13,7 @@ ANode* ast_create() {
     return head;
 }
 
-ANode* ast_print(ANode* head) {
+void ast_print(ANode* head) {
     Vector* children = head->node.program.children;
     List* queue = list(sizeof(ANode*), NULL, NULL);
 

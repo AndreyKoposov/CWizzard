@@ -168,6 +168,7 @@ int lexer_parse(char* str, Vector* tokens) {
 
             if (i < len-1 && _isoperator(str[i+1]))
                 vecpush(value, &str[++i]);
+            vecpush(value, &terminator);
         }
         // TO SKIP
         else if (c == '\t' || c == '\r' || c == ' ') {

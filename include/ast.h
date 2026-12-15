@@ -25,7 +25,7 @@ typedef struct node {
 } ANode;
 
 ANode* ast_create();
-ANode* ast_print(ANode* head);
+void ast_print(ANode* head);
 
 
 #endif
