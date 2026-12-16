@@ -48,6 +48,19 @@ void ast_print(ANode* head) {
             listpushb(queue, &node->node.dot.field);
             counter += 2;
             break;
+        case N_IF:
+            printf("%zu. IF\n", counter);
+            for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
+                ANode** stmt = vecat(node->node.if_stmt.body, i);
+                listpushb(queue, stmt);
+            }
+            for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
+                ANode** stmt = vecat(node->node.if_stmt.else_body, i);
+                listpushb(queue, stmt);
+            }
+            listpushb(queue, &node->node.if_stmt.cond);
+            counter += 2;
+            break;
         case N_IDE:
             printf("%zu. %s\n", counter, node->node.ident.value);
             break;

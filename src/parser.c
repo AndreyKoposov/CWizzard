@@ -30,7 +30,7 @@ ANode* _create_error(Token* token, char* msg) {
     if (!node) exit(1);
 
     node->type = N_ERROR;
-    snprintf(node->node.error.msg, 32, "Error at ine: %ld, %s", token->row, msg);
+    snprintf(node->node.error.msg, 32, "Error at line: %ld, %s", token->row, msg);
 
     return node;
 }
@@ -83,8 +83,13 @@ ANode* _statement() {
     Token* curr = _look_n(0);
     ANode* node = NULL;
 
-    if (curr->type == IF || curr->type == FOR) {
+    if (curr->type == IF || curr->type == FOR)
         node = _compound_stmt();
+    else if (curr->type == EOL) {
+        node = malloc(sizeof(ANode));
+        if (!node) exit(1);
+        node->type = N_PASS;
+        _eat_curr();
     }
     else {
         node = _simple_stmt();
@@ -109,7 +114,7 @@ ANode* _simple_stmt() {
     else if (curr->type == IDENT)
         return _assign();
     else
-        return _expr();
+        return _create_error(curr, "Expected ident");
 }
 
 ANode* _compound_stmt() {
@@ -129,6 +134,8 @@ ANode* _compound_stmt() {
 ANode* _if_stmt() {
     ANode* node = malloc(sizeof(ANode));
     if (!node) exit(1);
+    node->node.if_stmt.body = vector(sizeof(ANode*), NULL, NULL);
+    node->node.if_stmt.else_body = vector(sizeof(ANode*), NULL, NULL);
     node->type = N_IF;
 
     // IF
@@ -225,7 +232,7 @@ ANode* _field() {
 
         field->type = N_DOT;
         field->node.dot.value = left;
-        field->node.dot.field = field;
+        field->node.dot.field = _field();
         left = field;
 
         curr = _look_n(0);

@@ -2,7 +2,7 @@ program     -> statement* EOI
 
 statement   -> simple_stmt EOL* | compound_stmt
 
-simple_stmt -> assign | expr | pass
+simple_stmt -> assign | pass
 
 compound_stmt -> if_stmt
                | for_stmt
