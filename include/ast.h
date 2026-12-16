@@ -8,7 +8,7 @@
 typedef enum node_type {
     N_NUM, N_STR, N_IDE, N_BINOP, 
     N_ASSIGN, N_PROG, N_DOT, N_ERROR,
-    N_IF, N_FOR, N_PASS, N_CALL
+    N_IF, N_FOR, N_PASS, N_CALL, N_LIST
 } NodeType;
 
 typedef struct node {
@@ -23,6 +23,7 @@ typedef struct node {
         struct { struct node* cond; Vector* body; } for_stmt;
 
         struct { struct node* ident; Vector* args; } call;
+        struct { Vector* elements; } list;
 
         struct { int   value; } number;
         struct { char* value; } ident;

@@ -48,6 +48,7 @@ ANode* _expr1();
 ANode* _term();
 ANode* _call(); 
 Vector* _args();
+Vector* _list();
 ANode* _string(); 
 ANode* _number(); 
 ANode* _ident(); 
@@ -319,12 +320,15 @@ ANode* _term() {
     }
     // []
     else if (curr->type == S_BRACKET_L) {
-        _eat_curr();
-        ANode* node = _expr();
-        Token* curr = _eat_curr();
-        if (curr->type != S_BRACKET_R) 
-            return _create_error(curr, "Expected ']'");
-        return node;
+        ANode* list = malloc(sizeof(ANode));
+        if (!list) exit(1);
+        list->type = N_LIST;
+
+        _eat_curr(); // [
+        list->node.list.elements = _list();
+        _eat_curr(); // ]
+
+        return list;
     }
     else
         return _create_error(curr, "Expected term");
@@ -362,6 +366,27 @@ Vector* _args() {
     }
 
     return args;
+}
+
+Vector* _list() {
+    Vector* elements = vector(sizeof(ANode*), NULL, NULL);
+
+    Token* curr = _look_n(0);
+    if (curr->type == S_BRACKET_R)
+        return elements;
+
+    ANode* arg = _term();
+    vecpush(elements, &arg);
+
+    curr = _look_n(0);
+    while (curr->type == COMMA) {
+        _eat_curr(); // ,
+        arg = _term();
+        vecpush(elements, &arg);
+        curr = _look_n(0);
+    }
+
+    return elements;
 }
 
 ANode* _ident() {

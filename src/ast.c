@@ -70,6 +70,14 @@ void ast_print(ANode* head) {
             }
             counter += 2;
             break;
+        case N_LIST:
+            printf("%zu. LIST\n", counter);
+            for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
+                ANode** stmt = vecat(node->node.list.elements, i);
+                listpushb(queue, stmt);
+            }
+            counter += 2;
+            break;
         case N_IDE:
             printf("%zu. %s\n", counter, node->node.ident.value);
             break;
@@ -143,6 +151,15 @@ void ast_destroy(ANode* head) {
             }
 
             vecdes(node->node.call.args);
+            free(node);
+            break;
+        case N_LIST:
+            for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
+                ANode** stmt = vecat(node->node.list.elements, i);
+                vecpush(stack, stmt);
+            }
+
+            vecdes(node->node.list.elements);
             free(node);
             break;
         case N_IDE:
