@@ -4,7 +4,6 @@
 #include "lexer.h"
 #include "parser.h"
 #include "ast.h"
-#include "parse_error.h"
 
 
 static Vector* _tokens = NULL;
@@ -31,7 +30,9 @@ ANode* _create_error(Token* token, char* msg) {
     if (!node) exit(1);
 
     node->type = N_ERROR;
-    node->node.error.msg = sprintf("Error at ine: %d, %s", token->row, msg);
+    snprintf(node->node.error.msg, 32, "Error at ine: %ld, %s", token->row, msg);
+
+    return node;
 }
 
 Vector* _program(); 
@@ -49,143 +50,6 @@ ANode* _string();
 ANode* _number(); 
 ANode* _ident(); 
 char* _operator();
-
-char* _operator() {
-    Token* oper = _eat_curr();
-
-    if (oper->type == AND) {
-        return "and";
-    } 
-    else if (oper->type == OR) {
-        return "or";
-    }
-    else {
-        return _get_value(oper->value);
-    }
-}
-
-ANode* _ident() {
-    Token* curr = _eat_curr();
-
-    ANode* ident = malloc(sizeof(ANode));
-    if (!ident) {
-        // ERROR HANDLING
-    }
-
-    ident->type = N_IDE;
-    ident->node.ident.value = _get_value(curr->value);
-
-    return ident;
-}
-
-ANode* _number() {
-    Token* curr = _eat_curr();
-
-    ANode* number = malloc(sizeof(ANode));
-    if (!number) {
-        // ERROR HANDLING
-    }
-
-    number->type = N_NUM;
-    number->node.number.value = atoi(_get_value(curr->value));
-
-    return number;
-}
-
-ANode* _string() {
-    Token* curr = _eat_curr();
-
-    ANode* string = malloc(sizeof(ANode));
-    if (!string) {
-        // ERROR HANDLING
-    }
-
-    string->type = N_STR;
-    string->node.string.value = _get_value(curr->value);
-
-    return string;
-}
-
-ANode* _primary() {
-    Token* curr = _look_n(0);
-
-    if (curr->type == IDENT)
-        return _ident();
-    else if (curr->type == NUMBER)
-        return _number();
-    else if (curr->type == STRING)
-        return _string();
-    // ()
-    else if (curr->type == R_BRACKET_L) {
-        _eat_curr();
-        ANode* node = _expr();
-        Token* curr = _eat_curr();
-        if (curr->type != R_BRACKET_R) {
-            // ERROR HANDLING
-        }
-        return node;
-    }
-    // []
-    else if (curr->type == S_BRACKET_L) {
-        _eat_curr();
-        ANode* node = _expr();
-        Token* curr = _eat_curr();
-        if (curr->type != S_BRACKET_R) {
-            // ERROR HANDLING
-        }
-        return node;
-    }
-    _eat_curr();
-    return NULL;
-}
-
-ANode* _term() {
-    ANode* left = _primary();
-
-    Token* curr = _look_n(0);
-    if (curr->type != DOT)
-        return left;
-
-    while (curr->type == DOT) {
-        _eat_curr();
-        ANode* field = malloc(sizeof(ANode));
-        if (!field) {
-            // ERROR HANDLING
-        }
-        field->type = N_DOT;
-        field->node.dot.value = left;
-        field->node.dot.field = _ident();
-        left = field;
-
-        curr = _look_n(0);
-    }
-
-    return left;
-}
-
-ANode* _expr() { 
-    ANode* left = _term();
-    Token* curr = _look_n(0);
-    if (curr->type != OPERATOR && curr->type != AND && curr->type != OR)
-        return left;
-
-    while (curr->type == OPERATOR || curr->type == AND || curr->type == OR) {
-        ANode* bin = malloc(sizeof(ANode));
-        if (!bin) {
-            // ERROR HANDLING
-        }
-
-        bin->type = N_BINOP;
-        bin->node.binop.left = left;
-        bin->node.binop.op = _operator();
-        bin->node.binop.right = _term();
-        left = bin;
-
-        curr = _look_n(0);
-    }
-
-    return left;
-}
 
 ANode* parser_parse(Vector* tokens) {
     if (!tokens) return NULL;
@@ -224,7 +88,7 @@ ANode* _statement() {
     }
     else {
         node = _simple_stmt();
-        if (_look_n(1)->type == EOL)
+        if (_look_n(0)->type == EOL)
             _eat_curr();
     }
 
@@ -290,7 +154,7 @@ ANode* _if_stmt() {
         ANode* stmt = _statement();
         vecpush(node->node.if_stmt.body, &stmt);
     }
-    while (_look_n(0) != UNTAB);
+    while (_look_n(0)->type != UNTAB);
     // UNTAB
     Token* untab = _eat_curr();
     if (untab->type != UNTAB) 
@@ -320,7 +184,7 @@ ANode* _if_stmt() {
         ANode* stmt = _statement();
         vecpush(node->node.if_stmt.else_body, &stmt);
     }
-    while (_look_n(0) != UNTAB);
+    while (_look_n(0)->type != UNTAB);
     // UNTAB
     untab = _eat_curr();
     if (untab->type != UNTAB) 
@@ -330,14 +194,15 @@ ANode* _if_stmt() {
 }
 
 ANode* _for_stmt() {
-
+    return NULL;
 }
 
 ANode* _assign() {
-    ANode* field =  _field();
+    ANode* field = _field();
 
     Token* assign = _eat_curr();
-    if (assign->type != ASSIGN) return _create_error(assign, "Expected '='");
+    if (assign->type != ASSIGN) 
+        return _create_error(assign, "Expected '='");
 
     ANode* expr = _expr();
 
@@ -356,9 +221,8 @@ ANode* _field() {
     while (curr->type == DOT) {
         _eat_curr();
         ANode* field = malloc(sizeof(ANode));
-        if (!field) {
-            // ERROR HANDLING
-        }
+        if (!field) exit(1);
+
         field->type = N_DOT;
         field->node.dot.value = left;
         field->node.dot.field = field;
@@ -368,4 +232,137 @@ ANode* _field() {
     }
 
     return left;
+}
+
+ANode* _expr() { 
+    ANode* left = _expr1();
+    Token* curr = _look_n(0);
+
+    if (curr->type != OPERATOR)
+        return left;
+
+    char* oper = _get_value(curr->value);
+    if (curr->type != OR && strcmp(oper, "+") != 0 && strcmp(oper, "-") != 0)
+        return left;
+
+    while (curr->type == OPERATOR && 
+            (curr->type == OR || 
+            strcmp(oper, "+") != 0 || 
+            strcmp(oper, "-") != 0)) {
+        ANode* bin = malloc(sizeof(ANode));
+        if (!bin) exit(1);
+
+        bin->type = N_BINOP;
+        bin->node.binop.left = left;
+        bin->node.binop.op = _operator();
+        bin->node.binop.right = _expr1();
+        left = bin;
+
+        curr = _look_n(0);
+    }
+
+    return left;
+}
+
+ANode* _expr1() { 
+    ANode* left = _term();
+    Token* curr = _look_n(0);
+    if (curr->type != OPERATOR)
+        return left;
+
+    while (curr->type == OPERATOR) {
+        ANode* bin = malloc(sizeof(ANode));
+        if (!bin) exit(1);
+
+        bin->type = N_BINOP;
+        bin->node.binop.left = left;
+        bin->node.binop.op = _operator();
+        bin->node.binop.right = _term();
+        left = bin;
+
+        curr = _look_n(0);
+    }
+
+    return left;
+}
+
+ANode* _term() {
+    Token* curr = _look_n(0);
+
+    if (curr->type == IDENT)
+        return _ident();
+    else if (curr->type == NUMBER)
+        return _number();
+    else if (curr->type == STRING)
+        return _string();
+    // ()
+    else if (curr->type == R_BRACKET_L) {
+        _eat_curr();
+        ANode* node = _expr();
+        Token* curr = _eat_curr();
+        if (curr->type != R_BRACKET_R) 
+            return _create_error(curr, "Expected ')'");
+        return node;
+    }
+    // []
+    else if (curr->type == S_BRACKET_L) {
+        _eat_curr();
+        ANode* node = _expr();
+        Token* curr = _eat_curr();
+        if (curr->type != S_BRACKET_R) 
+            return _create_error(curr, "Expected ']'");
+        return node;
+    }
+    else
+        return _create_error(curr, "Expected term");
+}
+
+ANode* _ident() {
+    Token* curr = _eat_curr();
+
+    ANode* ident = malloc(sizeof(ANode));
+    if (!ident) exit(1);
+
+    ident->type = N_IDE;
+    ident->node.ident.value = _get_value(curr->value);
+
+    return ident;
+}
+
+ANode* _number() {
+    Token* curr = _eat_curr();
+
+    ANode* number = malloc(sizeof(ANode));
+    if (!number) exit(1);
+
+    number->type = N_NUM;
+    number->node.number.value = atoi(_get_value(curr->value));
+
+    return number;
+}
+
+ANode* _string() {
+    Token* curr = _eat_curr();
+
+    ANode* string = malloc(sizeof(ANode));
+    if (!string) exit(1);
+
+    string->type = N_STR;
+    string->node.string.value = _get_value(curr->value);
+
+    return string;
+}
+
+char* _operator() {
+    Token* oper = _eat_curr();
+
+    if (oper->type == AND) {
+        return "and";
+    } 
+    else if (oper->type == OR) {
+        return "or";
+    }
+    else {
+        return _get_value(oper->value);
+    }
 }

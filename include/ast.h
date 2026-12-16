@@ -25,7 +25,7 @@ typedef struct node {
         struct { int   value; } number;
         struct { char* value; } ident;
         struct { char* value; } string;
-        struct { char* msg; } error;
+        struct { char msg[32]; } error;
         struct {} pass;
     } node;
 } ANode;

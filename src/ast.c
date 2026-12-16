@@ -31,7 +31,8 @@ void ast_print(ANode* head) {
         switch (node->type)
         {
         case N_ASSIGN:
-            printf("%zu. Assign %s\n", counter, node->node.assign.name);
+            printf("%zu. Assign\n", counter);
+            listpushb(queue, &node->node.assign.name);
             listpushb(queue, &node->node.assign.value);
             counter++;
             break;
@@ -55,6 +56,9 @@ void ast_print(ANode* head) {
             break;
         case N_STR:
             printf("%zu. %s\n", counter, node->node.string.value);
+            break;
+        case N_ERROR:
+            printf("%zu. %s\n", counter, node->node.error.msg);
             break;
         
         default:
