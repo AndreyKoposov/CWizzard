@@ -17,6 +17,8 @@ for_stmt    -> FOR IDENT IN expr COLON EOL TAB statement+ UNTAB
 assign      -> field ASSIGN expr
 field       -> IDENT (DOT IDENT)*
 
-expr        -> expr1 (('+' | '-') expr1)*
+expr        -> expr1 (('+' | '-') expr1)* | call
 expr1       -> term (('*' | '/') term)*
 term        -> STRING | NUMBER | IDENT | '(' expr ')' | '[' expr ']'
+call        -> IDENT '(' args ')'
+args        -> (assign (',' assign)*)?

@@ -61,6 +61,15 @@ void ast_print(ANode* head) {
             listpushb(queue, &node->node.if_stmt.cond);
             counter += 2;
             break;
+        case N_CALL:
+            printf("%zu. CALL\n", counter);
+            listpushb(queue, &node->node.call.ident);
+            for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
+                ANode** stmt = vecat(node->node.call.args, i);
+                listpushb(queue, stmt);
+            }
+            counter += 2;
+            break;
         case N_IDE:
             printf("%zu. %s\n", counter, node->node.ident.value);
             break;

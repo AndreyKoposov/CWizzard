@@ -46,6 +46,8 @@ ANode* _field();
 ANode* _expr();     
 ANode* _expr1(); 
 ANode* _term();
+ANode* _call(); 
+Vector* _args();
 ANode* _string(); 
 ANode* _number(); 
 ANode* _ident(); 
@@ -242,8 +244,12 @@ ANode* _field() {
 }
 
 ANode* _expr() { 
-    ANode* left = _expr1();
     Token* curr = _look_n(0);
+    if (curr->type == IDENT && _look_n(1)->type == R_BRACKET_L)
+        return _call();
+
+    ANode* left = _expr1();
+    curr = _look_n(0);
 
     if (curr->type != OPERATOR)
         return left;
@@ -322,6 +328,40 @@ ANode* _term() {
     }
     else
         return _create_error(curr, "Expected term");
+}
+
+ANode* _call() {
+    ANode* call = malloc(sizeof(ANode));
+    if (!call) exit(1);
+    call->type = N_CALL;
+
+    call->node.call.ident = _ident();
+    _eat_curr(); // (
+    call->node.call.args = _args();
+    _eat_curr(); // )
+
+    return call;
+}
+
+Vector* _args() {
+    Vector* args = vector(sizeof(ANode*), NULL, NULL);
+
+    Token* curr = _look_n(0);
+    if (curr->type == R_BRACKET_R)
+        return args;
+
+    ANode* arg = _assign();
+    vecpush(args, &arg);
+
+    curr = _look_n(0);
+    while (curr->type == COMMA) {
+        _eat_curr(); // ,
+        arg = _assign();
+        vecpush(args, &arg);
+        curr = _look_n(0);
+    }
+
+    return args;
 }
 
 ANode* _ident() {

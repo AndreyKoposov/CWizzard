@@ -7,7 +7,7 @@
 
 void test_parser_1(void) {
     // Arrange
-    char* str = "if a < 2:\n\tapp = exe\nmylib = lib\nversion = [3-(17)]";
+    char* str = "if a < 2:\n\tapp = exe(dir=\"src\", deps=[\"mylib\"])\nmylib = lib\nversion = [3-(17)]";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 
