@@ -18,6 +18,7 @@ typedef struct token {
 } Token;
 
 int lexer_parse(char* str, Vector* tokens);
+void lexer_destroy_tokens(Vector* tokens);
 
 
 #endif

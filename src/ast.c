@@ -87,4 +87,85 @@ void ast_print(ANode* head) {
             break;
         }
     }
+
+    listdes(queue);
+}
+
+void ast_destroy(ANode* head) {
+    Vector* stack = vector(sizeof(ANode*), NULL, NULL);
+
+    for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
+        ANode** child = vecat(head->node.program.children, i);
+        vecpush(stack, child);
+    }
+
+    ANode* node;
+    while (vecsize(stack) > 0) {
+        vecpop(stack, &node);
+
+        switch (node->type)
+        {
+        case N_ASSIGN:
+            vecpush(stack, &node->node.assign.name);
+            vecpush(stack, &node->node.assign.value);
+            free(node);
+            break;
+        case N_BINOP:
+            vecpush(stack, &node->node.binop.left);
+            vecpush(stack, &node->node.binop.right);
+            free(node);
+            break;
+        case N_DOT:
+            vecpush(stack, &node->node.dot.value);
+            vecpush(stack, &node->node.dot.field);
+            free(node);
+            break;
+        case N_IF:
+            for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
+                ANode** stmt = vecat(node->node.if_stmt.body, i);
+                vecpush(stack, stmt);
+            }
+            for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
+                ANode** stmt = vecat(node->node.if_stmt.else_body, i);
+                vecpush(stack, stmt);
+            }
+            vecpush(stack, &node->node.if_stmt.cond);
+            
+            vecdes(node->node.if_stmt.body);
+            vecdes(node->node.if_stmt.else_body);
+            free(node);
+            break;
+        case N_CALL:
+            vecpush(stack, &node->node.call.ident);
+            for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
+                ANode** stmt = vecat(node->node.call.args, i);
+                vecpush(stack, stmt);
+            }
+
+            vecdes(node->node.call.args);
+            free(node);
+            break;
+        case N_IDE:
+            free(node);
+            break;
+        case N_NUM:
+            free(node);
+            break;
+        case N_STR:
+            free(node);
+            break;
+        case N_ERROR:
+            free(node);
+            break;
+        case N_PASS:
+            free(node);
+            break;
+        
+        default:
+            break;
+        }
+    }
+    vecdes(stack);
+    vecdes(head->node.program.children);
+    free(head);
 }

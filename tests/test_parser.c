@@ -20,6 +20,6 @@ void test_parser_1(void) {
     ast_print(ast);
 
     // Clean up
-    free(ast);
-    vecdes(tokens);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
 }

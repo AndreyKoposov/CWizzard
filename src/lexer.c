@@ -42,6 +42,15 @@ TokenType _get_keyword(char* value) {
         return IDENT;
 }
 
+void lexer_destroy_tokens(Vector* tokens) {
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token token = *(Token*)vecat(tokens, i);
+        if (token.value)
+            vecdes(token.value);
+    }
+    vecdes(tokens);
+}
+
 // returns: 0 on success, -1 on error, n > 0 on unexpected token, where n is line number
 int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;

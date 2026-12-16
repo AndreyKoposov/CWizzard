@@ -34,6 +34,7 @@ typedef struct node {
 
 ANode* ast_create();
 void ast_print(ANode* head);
+void ast_destroy(ANode* head);
 
 
 #endif
