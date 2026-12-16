@@ -6,21 +6,27 @@
 
 
 typedef enum node_type {
-    N_NUM, N_STR, N_IDE, N_BINOP, N_ASSIGN, N_PROG, N_DOT
+    N_NUM, N_STR, N_IDE, N_BINOP, 
+    N_ASSIGN, N_PROG, N_DOT, N_ERROR,
+    N_IF, N_FOR, N_PASS
 } NodeType;
 
 typedef struct node {
     NodeType type;
     union {
         struct { Vector* children; } program;
-        struct { char* name; struct node* value; } assign;
+        struct { struct node* name; struct node* value; } assign;
         struct { struct node* left; char* op; struct node* right; } binop;
-        struct { struct node* term_left; char* operator; struct node* right_left; } expr;
         struct { struct node* value; struct node* field; } dot;
+
+        struct { struct node* cond; Vector* body; Vector* else_body; } if_stmt;
+        struct { struct node* cond; Vector* body; } for_stmt;
 
         struct { int   value; } number;
         struct { char* value; } ident;
         struct { char* value; } string;
+        struct { char* msg; } error;
+        struct {} pass;
     } node;
 } ANode;
 

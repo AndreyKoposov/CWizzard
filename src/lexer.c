@@ -34,6 +34,10 @@ TokenType _get_keyword(char* value) {
         return FOR;
     else if (strcmp(value, "not") == 0)
         return NOT;
+    else if (strcmp(value, "else") == 0)
+        return ELSE;
+    else if (strcmp(value, "pass") == 0)
+        return PASS;
     else
         return IDENT;
 }
@@ -133,6 +137,10 @@ int lexer_parse(char* str, Vector* tokens) {
         // COMMA
         else if (c == ',') {
             type = COMMA;
+        }
+        // COLON
+        else if (c == ':') {
+            type = COLON;
         }
         // EOL
         else if (c == '\n') {

@@ -7,7 +7,7 @@
 
 void test_parser_1(void) {
     // Arrange
-    char* str = "app = 10-3\n";
+    char* str = "app.conf = (10-3)+4\n";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 

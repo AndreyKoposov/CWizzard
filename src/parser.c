@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdio.h>
 
 #include "lexer.h"
 #include "parser.h"
@@ -6,7 +7,6 @@
 #include "parse_error.h"
 
 
-static Vector* _errors = NULL;
 static Vector* _tokens = NULL;
 static size_t i = 0;
 
@@ -15,25 +15,40 @@ char* _get_value(Vector* value) {
 }
 
 Token* _eat_curr() {
-    if (i >= vecsize(_tokens))
-        return NULL;
+    if (i >= vecsize(_tokens)) exit(1);
 
     return vecat(_tokens, i++);
 }
 
 Token* _look_n(size_t n) {
-    if (i+n >= vecsize(_tokens))
-        return NULL;
+    if (i+n >= vecsize(_tokens)) exit(1);
 
     return vecat(_tokens, i+n);
 }
 
-Vector* _program();    // statement* EOI
-ANode* _statement();   // assign | expr
-ANode* _assign();      // IDENT ASSIGN expr EOL
-ANode* _expr();        // term (OPERATOR term)*
-ANode* _term();        // primary (DOT IDENT)*
-ANode* _primary();     // STRING | NUMBER | IDENT | (expr) | [expr]
+ANode* _create_error(Token* token, char* msg) {
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) exit(1);
+
+    node->type = N_ERROR;
+    node->node.error.msg = sprintf("Error at ine: %d, %s", token->row, msg);
+}
+
+Vector* _program(); 
+ANode* _statement();
+ANode* _simple_stmt();
+ANode* _compound_stmt();
+ANode* _if_stmt();
+ANode* _for_stmt();
+ANode* _assign();   
+ANode* _field();
+ANode* _expr();     
+ANode* _expr1(); 
+ANode* _term();
+ANode* _string(); 
+ANode* _number(); 
+ANode* _ident(); 
+char* _operator();
 
 char* _operator() {
     Token* oper = _eat_curr();
@@ -120,7 +135,7 @@ ANode* _primary() {
         }
         return node;
     }
-
+    _eat_curr();
     return NULL;
 }
 
@@ -172,43 +187,17 @@ ANode* _expr() {
     return left;
 }
 
-ANode* _assign() {
-    Token* ident = _eat_curr();
-    if (ident->type != IDENT) {
-        // ERROR HANDLING
-    }
-
-    Token* assign = _eat_curr();
-    if (assign->type != ASSIGN) {
-        // ERROR HANDLING
-    }
-
-    ANode* expr = _expr();
-
-    Token* eol = _eat_curr();
-    if (eol->type != EOL) {
-        // ERROR HANDLING
-    }
-
-    ANode* node = malloc(sizeof(ANode));
-    node->type = N_ASSIGN;
-    node->node.assign.name = _get_value(ident->value);
-    node->node.assign.value = expr;
-
-    return node;
-}
-
-ANode* _statement() {
-    Token* curr = _look_n(0);
-    Token* next = _look_n(1);
-    ANode* node = NULL;
-
-    if (curr->type == IDENT && next->type == ASSIGN)
-        node = _assign();
-    else
-        node = _expr();
-
-    return node;
+ANode* parser_parse(Vector* tokens) {
+    if (!tokens) return NULL;
+    _tokens = tokens;
+    
+    ANode* head = ast_create();
+    if (!head) return NULL;
+    
+    Vector* children = _program();
+    head->node.program.children = children;
+    
+    return head;
 }
 
 Vector* _program() {
@@ -226,16 +215,157 @@ Vector* _program() {
     return children;
 }
 
-ANode* parser_parse(Vector* tokens) {
-    if (!tokens) return NULL;
-    _tokens = tokens;
-    _errors = vector(sizeof(Error), NULL, NULL);
+ANode* _statement() {
+    Token* curr = _look_n(0);
+    ANode* node = NULL;
+
+    if (curr->type == IF || curr->type == FOR) {
+        node = _compound_stmt();
+    }
+    else {
+        node = _simple_stmt();
+        if (_look_n(1)->type == EOL)
+            _eat_curr();
+    }
+
+    return node;
+}
+
+ANode* _simple_stmt() {
+    Token* curr = _look_n(0);
+
+    if (curr->type == PASS) {
+        ANode* node = malloc(sizeof(ANode));
+        if (!node) exit(1);
+
+        node->type = N_PASS;
+
+        return node;
+    }
+    else if (curr->type == IDENT)
+        return _assign();
+    else
+        return _expr();
+}
+
+ANode* _compound_stmt() {
+    Token* curr = _look_n(0);
+    ANode* node = NULL;
     
-    ANode* head = ast_create();
-    if (!head) return NULL;
+    if (curr->type == IF)
+        node = _if_stmt();
+    else if (curr->type == FOR)
+        node = _for_stmt();
+    else
+        node = _create_error(curr, "if or for expected");
 
-    Vector* children = _program();
-    head->node.program.children = children;
+    return node;
+}
 
-    return head;
+ANode* _if_stmt() {
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) exit(1);
+    node->type = N_IF;
+
+    // IF
+    Token* _if = _eat_curr();
+    if (_if->type != IF) 
+        return _create_error(_if, "Expected 'if'");
+    // EXPR
+    node->node.if_stmt.cond = _expr();
+    // COLON
+    Token* colon = _eat_curr();
+    if (colon->type != COLON) 
+        return _create_error(colon, "Expected ':'");
+    // EOL
+    Token* eol = _eat_curr();
+    if (eol->type != EOL) 
+        return _create_error(eol, "Expected '\\n'");
+    // TAB
+    Token* tab = _eat_curr();
+    if (tab->type != TAB) 
+        return _create_error(tab, "Expected 'tab'");
+    // STATETMENT+
+    do {
+        ANode* stmt = _statement();
+        vecpush(node->node.if_stmt.body, &stmt);
+    }
+    while (_look_n(0) != UNTAB);
+    // UNTAB
+    Token* untab = _eat_curr();
+    if (untab->type != UNTAB) 
+        return _create_error(untab, "Expected end of block");
+
+    if (_look_n(0)->type != ELSE)
+        return node;
+
+    // ELSE
+    Token* _else = _eat_curr();
+    if (_else->type != ELSE) 
+        return _create_error(_if, "Expected else");
+    // COLON
+    colon = _eat_curr();
+    if (colon->type != COLON) 
+        return _create_error(colon, "Expected ':'");
+    // EOL
+    eol = _eat_curr();
+    if (eol->type != EOL) 
+        return _create_error(eol, "Expected '\\n'");
+    // TAB
+    tab = _eat_curr();
+    if (tab->type != TAB) 
+        return _create_error(tab, "Expected 'tab'");
+    // STATEMENT+
+    do {
+        ANode* stmt = _statement();
+        vecpush(node->node.if_stmt.else_body, &stmt);
+    }
+    while (_look_n(0) != UNTAB);
+    // UNTAB
+    untab = _eat_curr();
+    if (untab->type != UNTAB) 
+        return _create_error(untab, "Expected end of block");
+
+    return node;
+}
+
+ANode* _for_stmt() {
+
+}
+
+ANode* _assign() {
+    ANode* field =  _field();
+
+    Token* assign = _eat_curr();
+    if (assign->type != ASSIGN) return _create_error(assign, "Expected '='");
+
+    ANode* expr = _expr();
+
+    ANode* node = malloc(sizeof(ANode));
+    node->type = N_ASSIGN;
+    node->node.assign.name = field;
+    node->node.assign.value = expr;
+
+    return node;
+}
+
+ANode* _field() {
+    ANode* left = _ident();
+    Token* curr = _look_n(0);
+
+    while (curr->type == DOT) {
+        _eat_curr();
+        ANode* field = malloc(sizeof(ANode));
+        if (!field) {
+            // ERROR HANDLING
+        }
+        field->type = N_DOT;
+        field->node.dot.value = left;
+        field->node.dot.field = field;
+        left = field;
+
+        curr = _look_n(0);
+    }
+
+    return left;
 }
