@@ -42,6 +42,10 @@ int main() {
     if (!CU_add_test(lexerS, "#20", test_20)) cleanup();
     if (!CU_add_test(lexerS, "#21", test_21)) cleanup();
     if (!CU_add_test(lexerS, "#22", test_22)) cleanup();
+    if (!CU_add_test(lexerS, "#23", test_23)) cleanup();
+    if (!CU_add_test(lexerS, "#24", test_24)) cleanup();
+    if (!CU_add_test(lexerS, "#25", test_25)) cleanup();
+    if (!CU_add_test(lexerS, "#26", test_26)) cleanup();
 
     if (!CU_add_test(parserS, "#1", test_parser_1)) cleanup();
     if (!CU_add_test(parserS, "#2", test_parser_2)) cleanup();

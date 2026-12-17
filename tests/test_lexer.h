@@ -20,3 +20,7 @@ void test_19(void);
 void test_20(void);
 void test_21(void);
 void test_22(void);
+void test_23(void);
+void test_24(void);
+void test_25(void);
+void test_26(void);

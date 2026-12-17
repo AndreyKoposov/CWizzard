@@ -879,4 +879,85 @@ void test_22(void) {
 
     destroy_tokens(tokens);
 }
+// Comment without \n
+void test_23(void) {
+    int status;
+    Vector* tokens = lex("app = 1 # comment", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    // IDENT, ASSIGN, NUMBER, EOI
+    CU_ASSERT_EQUAL(vecsize(tokens), 4);
+    assert_token(tokens, 0, IDENT,  "app");
+    assert_token(tokens, 1, ASSIGN, NULL);
+    assert_token(tokens, 2, NUMBER, "1");
+    assert_token(tokens, 3, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
+// \r\n
+void test_24(void) {
+    int status;
+    Vector* tokens = lex("app = 1\r\nlib = 2", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    // \r пропускается, \n даёт EOL
+    // IDENT, ASSIGN, NUMBER, EOL, IDENT, ASSIGN, NUMBER, EOI
+    CU_ASSERT_EQUAL(vecsize(tokens), 8);
+    assert_token(tokens, 0, IDENT,  "app");
+    assert_token(tokens, 1, ASSIGN, NULL);
+    assert_token(tokens, 2, NUMBER, "1");
+    assert_token(tokens, 3, EOL,    NULL);
+    assert_token(tokens, 4, IDENT,  "lib");
+    assert_token(tokens, 5, ASSIGN, NULL);
+    assert_token(tokens, 6, NUMBER, "2");
+    assert_token(tokens, 7, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
+// Unknown character
+void test_25(void) {
+    int status;
+    Vector* tokens = lex("app = 1\nlib @ 2", &status);
+
+    CU_ASSERT_EQUAL(status, 2);
+    // До @ успели добавить: IDENT, ASSIGN, NUMBER, EOL, IDENT
+    CU_ASSERT_EQUAL(vecsize(tokens), 5);
+    assert_token(tokens, 0, IDENT,  "app");
+    assert_token(tokens, 1, ASSIGN, NULL);
+    assert_token(tokens, 2, NUMBER, "1");
+    assert_token(tokens, 3, EOL,    NULL);
+    assert_token(tokens, 4, IDENT,  "lib");
+
+    destroy_tokens(tokens);
+}
+// TABS and spaces
+void test_26(void) {
+    int status;
+    Vector* tokens = lex(
+        "a = 1\n"
+        "\t    b = 2\n"
+        "c = 3", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    // a=1 EOL (4) TAB TAB b=2 EOL (6) UNTAB UNTAB c=3 (5) EOI (1) = 16
+    CU_ASSERT_EQUAL(vecsize(tokens), 16);
+    assert_token(tokens, 0,  IDENT,  "a");
+    assert_token(tokens, 1,  ASSIGN, NULL);
+    assert_token(tokens, 2,  NUMBER, "1");
+    assert_token(tokens, 3,  EOL,    NULL);
+    assert_token(tokens, 4,  TAB,    NULL);
+    assert_token(tokens, 5,  TAB,    NULL);
+    assert_token(tokens, 6,  IDENT,  "b");
+    assert_token(tokens, 7,  ASSIGN, NULL);
+    assert_token(tokens, 8,  NUMBER, "2");
+    assert_token(tokens, 9,  EOL,    NULL);
+    assert_token(tokens, 10, UNTAB,  NULL);
+    assert_token(tokens, 11, UNTAB,  NULL);
+    assert_token(tokens, 12, IDENT,  "c");
+    assert_token(tokens, 13, ASSIGN, NULL);
+    assert_token(tokens, 14, NUMBER, "3");
+    assert_token(tokens, 15, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
 
