@@ -8,7 +8,7 @@ typedef enum token_type {
     IDENT, STRING, EOL, EOI, TAB, UNTAB, OPERATOR,
     R_BRACKET_L, R_BRACKET_R, ASSIGN, COMMA, 
     NUMBER, DOT, S_BRACKET_L, S_BRACKET_R,
-    NOT, IF, FOR, AND, OR, IN, COLON, ELSE, PASS
+    NOT, IF, FOR, IN, COLON, ELSE, PASS
 } TokenType;
 
 typedef struct token {

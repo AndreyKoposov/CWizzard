@@ -593,7 +593,7 @@ void test_12(void) {
     CU_ASSERT_EQUAL(token4.type, NUMBER);
 
     Token token5 = *(Token*)vecat(tokens, 4);
-    CU_ASSERT_EQUAL(token5.type, AND);
+    CU_ASSERT_EQUAL(token5.type, OPERATOR);
 
     Token token6 = *(Token*)vecat(tokens, 5);
     CU_ASSERT_EQUAL(token6.type, IDENT);

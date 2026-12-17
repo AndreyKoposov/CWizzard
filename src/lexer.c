@@ -23,9 +23,9 @@ bool _isoperator(char c) {
 
 TokenType _get_keyword(char* value) {
     if (strcmp(value, "or") == 0)
-        return OR;
+        return OPERATOR;
     else if (strcmp(value, "and") == 0)
-        return AND;
+        return OPERATOR;
     else if (strcmp(value, "in") == 0)
         return IN;
     else if (strcmp(value, "if") == 0)
@@ -38,6 +38,10 @@ TokenType _get_keyword(char* value) {
         return ELSE;
     else if (strcmp(value, "pass") == 0)
         return PASS;
+    else if (strcmp(value, "true") == 0)
+        return NUMBER;
+    else if (strcmp(value, "false") == 0)
+        return NUMBER;
     else
         return IDENT;
 }
@@ -103,11 +107,11 @@ int lexer_parse(char* str, Vector* tokens) {
             continue;
         }
         // IDENT
-        if (isalpha(c)) {
+        if (isalpha(c) || c == '_') {
             value = vector(sizeof(char), NULL, NULL);
             do
                 vecpush(value, &str[i++]);
-            while (i < len && (isalpha(str[i]) || isdigit(str[i])));
+            while (i < len && (isalpha(str[i]) || isdigit(str[i]) || c == '_'));
             vecpush(value, &terminator);
             i--;
 

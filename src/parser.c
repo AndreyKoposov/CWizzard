@@ -297,7 +297,10 @@ ANode* _expr() {
         return left;
 
     char* oper = _get_value(curr->value);
-    while (curr->type == OPERATOR && (strcmp(oper, "+") == 0 || strcmp(oper, "-") == 0)) {
+    while (curr->type == OPERATOR && 
+            (strcmp(oper, "+") == 0 || 
+             strcmp(oper, "-") == 0 || 
+            strcmp(oper, "or") == 0)) {
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
 
@@ -320,7 +323,10 @@ ANode* _expr1() {
         return left;
 
     char* oper = _get_value(curr->value);
-    while (curr->type == OPERATOR && (strcmp(oper, "+") != 0 && strcmp(oper, "-") != 0)) {
+    while (curr->type == OPERATOR && 
+            (strcmp(oper, "+") != 0 && 
+             strcmp(oper, "-") != 0 &&
+            strcmp(oper, "or") != 0)) {
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
 
@@ -444,7 +450,15 @@ ANode* _number() {
     if (!number) exit(1);
 
     number->type = N_NUM;
-    number->node.number.value = atoi(_get_value(curr->value));
+
+    char* value = _get_value(curr->value);
+
+    if (strcmp("true", value) == 0)
+        number->node.number.value = 1;
+    else if (strcmp("false", value) == 0)
+        number->node.number.value = 0;
+    else
+        number->node.number.value = atoi(_get_value(curr->value));
 
     return number;
 }
@@ -463,14 +477,5 @@ ANode* _string() {
 
 char* _operator() {
     Token* oper = _eat_curr();
-
-    if (oper->type == AND) {
-        return "and";
-    } 
-    else if (oper->type == OR) {
-        return "or";
-    }
-    else {
-        return _get_value(oper->value);
-    }
+    return _get_value(oper->value);
 }

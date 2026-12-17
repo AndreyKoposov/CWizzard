@@ -83,7 +83,7 @@ void test_parser_4(void) {
 
 void test_parser_5(void) {
     // Arrange
-    char* str = "if num <= 7:\n\tif ver >= 35:\n\t\tapp = cal()\n\tlib = lib()\nlib2 = lib()";
+    char* str = "if num <= true:\n\tif ver >= false:\n\t\tapp = cal()\n\tlib = lib()\nlib2 = lib()";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 
