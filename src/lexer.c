@@ -91,7 +91,7 @@ int lexer_parse(char* str, Vector* tokens) {
             int diff = tabs_local - tabs_global;
             // Если больше - добавляем TABы, если меньше - убираем TABы, если столько же - оставляем как есть
             // TABS
-            for (int j = 0; j < diff + tabs_global; j++)
+            for (int j = 0; j < diff; j++)
                 _add_token(tokens, TAB, NULL, row);
             // UNTABS (Если diff положительный, то для -diff j всегда будет больше)
             for (int j = 0; j < -diff; j++)

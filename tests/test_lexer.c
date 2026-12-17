@@ -304,7 +304,7 @@ void test_7(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 19);
+    CU_ASSERT_EQUAL(vecsize(tokens), 18);
     CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
@@ -334,34 +334,31 @@ void test_7(void) {
     Token token9 = *(Token*)vecat(tokens, 8);
     CU_ASSERT_EQUAL(token9.type, EOL);
 
-    Token token10 = *(Token*)vecat(tokens, 9);
-    CU_ASSERT_EQUAL(token10.type, TAB);
-
-    Token token11 = *(Token*)vecat(tokens, 10);
+    Token token11 = *(Token*)vecat(tokens, 9);
     CU_ASSERT_EQUAL(token11.type, IDENT);
 
-    Token token12 = *(Token*)vecat(tokens, 11);
+    Token token12 = *(Token*)vecat(tokens, 10);
     CU_ASSERT_EQUAL(token12.type, ASSIGN);
 
-    Token token13 = *(Token*)vecat(tokens, 12);
+    Token token13 = *(Token*)vecat(tokens, 11);
     CU_ASSERT_EQUAL(token13.type, IDENT);
 
-    Token token14 = *(Token*)vecat(tokens, 13);
+    Token token14 = *(Token*)vecat(tokens, 12);
     CU_ASSERT_EQUAL(token14.type, EOL);
 
-    Token token15 = *(Token*)vecat(tokens, 14);
+    Token token15 = *(Token*)vecat(tokens, 13);
     CU_ASSERT_EQUAL(token15.type, UNTAB);
 
-    Token token16 = *(Token*)vecat(tokens, 15);
+    Token token16 = *(Token*)vecat(tokens, 14);
     CU_ASSERT_EQUAL(token16.type, IDENT);
 
-    Token token17 = *(Token*)vecat(tokens, 16);
+    Token token17 = *(Token*)vecat(tokens, 15);
     CU_ASSERT_EQUAL(token17.type, ASSIGN);
 
-    Token token18 = *(Token*)vecat(tokens, 17);
+    Token token18 = *(Token*)vecat(tokens, 16);
     CU_ASSERT_EQUAL(token18.type, IDENT);
 
-    Token token19 = *(Token*)vecat(tokens, 18);
+    Token token19 = *(Token*)vecat(tokens, 17);
     CU_ASSERT_EQUAL(token19.type, EOI);
 
     // Clean
@@ -454,7 +451,7 @@ void test_9(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 13);
+    CU_ASSERT_EQUAL(vecsize(tokens), 12);
     CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
@@ -476,24 +473,21 @@ void test_9(void) {
     CU_ASSERT_EQUAL(token6.type, EOL);
 
     Token token7 = *(Token*)vecat(tokens, 6);
-    CU_ASSERT_EQUAL(token7.type, TAB);
+    CU_ASSERT_EQUAL(token7.type, UNTAB);
 
-    Token token8 = *(Token*)vecat(tokens, 7);
-    CU_ASSERT_EQUAL(token8.type, UNTAB);
-
-    Token token9 = *(Token*)vecat(tokens, 8);
+    Token token9 = *(Token*)vecat(tokens, 7);
     CU_ASSERT_EQUAL(token9.type, IDENT);
 
-    Token token10 = *(Token*)vecat(tokens, 9);
+    Token token10 = *(Token*)vecat(tokens, 8);
     CU_ASSERT_EQUAL(token10.type, ASSIGN);
 
-    Token token11 = *(Token*)vecat(tokens, 10);
+    Token token11 = *(Token*)vecat(tokens, 9);
     CU_ASSERT_EQUAL(token11.type, IDENT);
 
-    Token token12 = *(Token*)vecat(tokens, 11);
+    Token token12 = *(Token*)vecat(tokens, 10);
     CU_ASSERT_EQUAL(token12.type, EOL);
 
-    Token token13 = *(Token*)vecat(tokens, 12);
+    Token token13 = *(Token*)vecat(tokens, 11);
     CU_ASSERT_EQUAL(token13.type, EOI);
 
     // Clean
@@ -631,7 +625,7 @@ void test_13(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 25);
+    CU_ASSERT_EQUAL(vecsize(tokens), 24);
     CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
@@ -673,40 +667,37 @@ void test_13(void) {
     Token token13 = *(Token*)vecat(tokens, 12);
     CU_ASSERT_EQUAL(token13.type, EOL);
 
-    Token token14 = *(Token*)vecat(tokens, 13);
-    CU_ASSERT_EQUAL(token14.type, TAB);
-
-    Token token15 = *(Token*)vecat(tokens, 14);
+    Token token15 = *(Token*)vecat(tokens, 13);
     CU_ASSERT_EQUAL(token15.type, TAB);
 
-    Token token16 = *(Token*)vecat(tokens, 15);
+    Token token16 = *(Token*)vecat(tokens, 14);
     CU_ASSERT_EQUAL(token16.type, IDENT);
 
-    Token token17 = *(Token*)vecat(tokens, 16);
+    Token token17 = *(Token*)vecat(tokens, 15);
     CU_ASSERT_EQUAL(token17.type, ASSIGN);
 
-    Token token18 = *(Token*)vecat(tokens, 17);
+    Token token18 = *(Token*)vecat(tokens, 16);
     CU_ASSERT_EQUAL(token18.type, IDENT);
 
-    Token token19 = *(Token*)vecat(tokens, 18);
+    Token token19 = *(Token*)vecat(tokens, 17);
     CU_ASSERT_EQUAL(token19.type, EOL);
 
-    Token token20 = *(Token*)vecat(tokens, 19);
+    Token token20 = *(Token*)vecat(tokens, 18);
     CU_ASSERT_EQUAL(token20.type, UNTAB);
 
-    Token token21 = *(Token*)vecat(tokens, 20);
+    Token token21 = *(Token*)vecat(tokens, 19);
     CU_ASSERT_EQUAL(token21.type, UNTAB);
 
-    Token token22 = *(Token*)vecat(tokens, 21);
+    Token token22 = *(Token*)vecat(tokens, 20);
     CU_ASSERT_EQUAL(token22.type, IDENT);
 
-    Token token23 = *(Token*)vecat(tokens, 22);
+    Token token23 = *(Token*)vecat(tokens, 21);
     CU_ASSERT_EQUAL(token23.type, ASSIGN);
 
-    Token token24 = *(Token*)vecat(tokens, 23);
+    Token token24 = *(Token*)vecat(tokens, 22);
     CU_ASSERT_EQUAL(token24.type, IDENT);
 
-    Token token25 = *(Token*)vecat(tokens, 24);
+    Token token25 = *(Token*)vecat(tokens, 23);
     CU_ASSERT_EQUAL(token25.type, EOI);
 
     // Clean
