@@ -15,7 +15,7 @@ bool _isoperator(char c) {
     if (c == '!' || c == '+' || 
         c == '-' || c == '/' ||
         c == '*' || c == '%' ||
-        c == '<' || c == '>' || c == '=')
+        c == '<' || c == '>')
         return true;
     else
         return false;
@@ -170,6 +170,16 @@ int lexer_parse(char* str, Vector* tokens) {
                 vecpush(value, &str[i]);
             vecpush(value, &terminator);
         }
+        // OPERATOR
+        else if (_isoperator(c)) {
+            type = OPERATOR;
+            value = vector(sizeof(char), NULL, NULL);
+            vecpush(value, &c);
+
+            if (i < len-1 && (_isoperator(str[i+1]) || str[i+1] == '='))
+                vecpush(value, &str[++i]);
+            vecpush(value, &terminator);
+        }
         // ASSIGN
         else if (c == '=') {
             if (i < len-1 && str[i+1] == '=') {
@@ -177,19 +187,10 @@ int lexer_parse(char* str, Vector* tokens) {
                 value = vector(sizeof(char), NULL, NULL);
                 vecpush(value, &str[i]);
                 vecpush(value, &str[++i]);
+                vecpush(value, &terminator);
             }
             else
                 type = ASSIGN;
-        }
-        // OPERATOR
-        else if (_isoperator(c)) {
-            type = OPERATOR;
-            value = vector(sizeof(char), NULL, NULL);
-            vecpush(value, &c);
-
-            if (i < len-1 && _isoperator(str[i+1]))
-                vecpush(value, &str[++i]);
-            vecpush(value, &terminator);
         }
         // TO SKIP
         else if (c == '\t' || c == '\r' || c == ' ') {

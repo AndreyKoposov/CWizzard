@@ -4,6 +4,35 @@
 #include "lexer.h"
 
 
+static void assert_token(Vector* tokens, size_t idx, TokenType type, const char* value) {
+    Token t = *(Token*)vecat(tokens, idx);
+    CU_ASSERT_EQUAL(t.type, type);
+    if (value == NULL) {
+        CU_ASSERT_PTR_NULL(t.value);
+    } else {
+        CU_ASSERT_PTR_NOT_NULL(t.value);
+        char* v = vectoarr(t.value);
+        CU_ASSERT_STRING_EQUAL(v, value);
+        free(v);
+    }
+}
+
+static Vector* lex(const char* str, int* status) {
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    *status = lexer_parse((char*)str, tokens);
+    return tokens;
+}
+
+static void destroy_tokens(Vector* tokens) {
+    for (size_t i = 0; i < vecsize(tokens); i++) {
+        Token t = *(Token*)vecat(tokens, i);
+        if (t.value)
+            vecdes(t.value);
+    }
+    vecdes(tokens);
+}
+
+
 // Simple test
 void test_1(void) {
     // Arrange
@@ -714,3 +743,140 @@ void test_13(void) {
     }
     vecdes(tokens);
 }
+// Empty
+void test_14(void) {
+    int status;
+    Vector* tokens = lex("", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    CU_ASSERT_EQUAL(vecsize(tokens), 1);
+    assert_token(tokens, 0, EOI, NULL);
+
+    destroy_tokens(tokens);
+}
+// White spaces
+void test_15(void) {
+    int status;
+    Vector* tokens = lex("   \n\t\n  \n", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    Token last = *(Token*)vecat(tokens, vecsize(tokens) - 1);
+    CU_ASSERT_EQUAL(last.type, EOI);
+
+    destroy_tokens(tokens);
+}
+// Keywords
+void test_16(void) {
+    int status;
+    Vector* tokens = lex("or and in if for not else pass", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    CU_ASSERT_EQUAL(vecsize(tokens), 9);
+    assert_token(tokens, 0, OPERATOR, "or");
+    assert_token(tokens, 1, OPERATOR, "and");
+    assert_token(tokens, 2, IN,       "in");
+    assert_token(tokens, 3, IF,       "if");
+    assert_token(tokens, 4, FOR,      "for");
+    assert_token(tokens, 5, NOT,      "not");
+    assert_token(tokens, 6, ELSE,     "else");
+    assert_token(tokens, 7, PASS,     "pass");
+    assert_token(tokens, 8, EOI,      NULL);
+
+    destroy_tokens(tokens);
+}
+// Ident with digits
+void test_17(void) {
+    int status;
+    Vector* tokens = lex("var1 var2x x9y", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    CU_ASSERT_EQUAL(vecsize(tokens), 4);
+    assert_token(tokens, 0, IDENT, "var1");
+    assert_token(tokens, 1, IDENT, "var2x");
+    assert_token(tokens, 2, IDENT, "x9y");
+    assert_token(tokens, 3, EOI,   NULL);
+
+    destroy_tokens(tokens);
+}
+// Numbers
+void test_18(void) {
+    int status;
+    Vector* tokens = lex("0 7 123 007 999999", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    CU_ASSERT_EQUAL(vecsize(tokens), 6);
+    assert_token(tokens, 0, NUMBER, "0");
+    assert_token(tokens, 1, NUMBER, "7");
+    assert_token(tokens, 2, NUMBER, "123");
+    assert_token(tokens, 3, NUMBER, "007");
+    assert_token(tokens, 4, NUMBER, "999999");
+    assert_token(tokens, 5, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
+// Double operators
+void test_19(void) {
+    int status;
+    Vector* tokens = lex("!= <= >= == !+ ++ +-", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    // !=, <=, >=, == — двойные; !+, ++, +- — тоже склеятся, т.к. _isoperator для обоих
+    assert_token(tokens, 0, OPERATOR, "!=");
+    assert_token(tokens, 1, OPERATOR, "<=");
+    assert_token(tokens, 2, OPERATOR, ">=");
+    assert_token(tokens, 3, OPERATOR, "==");
+    assert_token(tokens, 4, OPERATOR, "!+");
+    assert_token(tokens, 5, OPERATOR, "++");
+    assert_token(tokens, 6, OPERATOR, "+-");
+    assert_token(tokens, 7, EOI,      NULL);
+
+    destroy_tokens(tokens);
+}
+// Triple operators
+void test_20(void) {
+    int status;
+    Vector* tokens = lex("=== <==", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    // "==" + "=" → OPERATOR("=="), ASSIGN
+    // "<=" + "=" → OPERATOR("<="), ASSIGN
+    assert_token(tokens, 0, OPERATOR, "==");
+    assert_token(tokens, 1, ASSIGN,   NULL);
+    assert_token(tokens, 2, OPERATOR, "<=");
+    assert_token(tokens, 3, ASSIGN,   NULL);
+    assert_token(tokens, 4, EOI,      NULL);
+
+    destroy_tokens(tokens);
+}
+// Strings
+void test_21(void) {
+    int status;
+    Vector* tokens = lex("\"\" \"hello world\" \"a+b=c\"", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+    CU_ASSERT_EQUAL(vecsize(tokens), 4);
+    assert_token(tokens, 0, STRING, "");
+    assert_token(tokens, 1, STRING, "hello world");
+    assert_token(tokens, 2, STRING, "a+b=c");
+    assert_token(tokens, 3, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
+// String without terminator
+void test_22(void) {
+    int status;
+    Vector* tokens = lex("app = \"oops", &status);
+
+    // Лексер не считает это ошибкой — просто съест до конца.
+    // Проверяем, что не падает и выдаёт STRING("oops") + EOI.
+    CU_ASSERT_EQUAL(status, 0);
+    // IDENT, ASSIGN, STRING, EOI
+    CU_ASSERT_EQUAL(vecsize(tokens), 4);
+    assert_token(tokens, 0, IDENT,  "app");
+    assert_token(tokens, 1, ASSIGN, NULL);
+    assert_token(tokens, 2, STRING, "oops");
+    assert_token(tokens, 3, EOI,    NULL);
+
+    destroy_tokens(tokens);
+}
+
