@@ -23,3 +23,22 @@ void test_parser_1(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+
+void test_parser_2(void) {
+    // Arrange
+    char* str = "for file in \"my/dir/\":\n\tnewFile = call(file=file)\napp = exe()";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

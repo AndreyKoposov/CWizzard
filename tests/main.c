@@ -34,6 +34,7 @@ int main() {
     if (!CU_add_test(lexerS, "#12", test_12)) cleanup();
 
     if (!CU_add_test(parserS, "#1", test_parser_1)) cleanup();
+    if (!CU_add_test(parserS, "#2", test_parser_2)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

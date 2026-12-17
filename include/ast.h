@@ -20,7 +20,7 @@ typedef struct node {
         struct { struct node* value; struct node* field; } dot;
 
         struct { struct node* cond; Vector* body; Vector* else_body; } if_stmt;
-        struct { struct node* cond; Vector* body; } for_stmt;
+        struct { struct node* ident; struct node* string; Vector* body; } for_stmt;
 
         struct { struct node* ident; Vector* args; } call;
         struct { Vector* elements; } list;

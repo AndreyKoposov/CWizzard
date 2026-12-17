@@ -21,9 +21,8 @@ void ast_print(ANode* head) {
         ANode* child = *(ANode**)vecat(children, i);
         listpushb(queue, &child);
     }
-    printf("\n\n1. program\n");
+    printf("\n\nprogram~");
 
-    size_t counter = listsize(queue);
     ANode* node;
     while (listsize(queue) > 0) {
         listpopf(queue, &node);
@@ -31,25 +30,22 @@ void ast_print(ANode* head) {
         switch (node->type)
         {
         case N_ASSIGN:
-            printf("%zu. Assign\n", counter);
+            printf("Assign~");
             listpushb(queue, &node->node.assign.name);
             listpushb(queue, &node->node.assign.value);
-            counter++;
             break;
         case N_BINOP:
-            printf("%zu. BINOP %s\n", counter, node->node.binop.op);
+            printf("BINOP %s~", node->node.binop.op);
             listpushb(queue, &node->node.binop.left);
             listpushb(queue, &node->node.binop.right);
-            counter += 2;
             break;
         case N_DOT:
-            printf("%zu. DOT\n", counter);
+            printf("DOT~");
             listpushb(queue, &node->node.dot.value);
             listpushb(queue, &node->node.dot.field);
-            counter += 2;
             break;
         case N_IF:
-            printf("%zu. IF\n", counter);
+            printf("IF~");
             for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
                 ANode** stmt = vecat(node->node.if_stmt.body, i);
                 listpushb(queue, stmt);
@@ -59,36 +55,42 @@ void ast_print(ANode* head) {
                 listpushb(queue, stmt);
             }
             listpushb(queue, &node->node.if_stmt.cond);
-            counter += 2;
             break;
         case N_CALL:
-            printf("%zu. CALL\n", counter);
+            printf("CALL~");
             listpushb(queue, &node->node.call.ident);
             for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
                 ANode** stmt = vecat(node->node.call.args, i);
                 listpushb(queue, stmt);
             }
-            counter += 2;
             break;
         case N_LIST:
-            printf("%zu. LIST\n", counter);
+            printf("LIST~");
             for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
                 ANode** stmt = vecat(node->node.list.elements, i);
                 listpushb(queue, stmt);
             }
-            counter += 2;
+            break;
+        case N_FOR:
+            printf("FOR~");
+            for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
+                ANode** stmt = vecat(node->node.for_stmt.body, i);
+                listpushb(queue, stmt);
+            }
+            listpushb(queue, &node->node.for_stmt.ident);
+            listpushb(queue, &node->node.for_stmt.string);
             break;
         case N_IDE:
-            printf("%zu. %s\n", counter, node->node.ident.value);
+            printf("%s~", node->node.ident.value);
             break;
         case N_NUM:
-            printf("%zu. %d\n", counter, node->node.number.value);
+            printf("%d~", node->node.number.value);
             break;
         case N_STR:
-            printf("%zu. %s\n", counter, node->node.string.value);
+            printf("%s~", node->node.string.value);
             break;
         case N_ERROR:
-            printf("%zu. %s\n", counter, node->node.error.msg);
+            printf("%s~", node->node.error.msg);
             break;
         
         default:
@@ -160,6 +162,17 @@ void ast_destroy(ANode* head) {
             }
 
             vecdes(node->node.list.elements);
+            free(node);
+            break;
+        case N_FOR:
+            for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
+                ANode** stmt = vecat(node->node.for_stmt.body, i);
+                vecpush(stack, stmt);
+            }
+            vecpush(stack, &node->node.for_stmt.ident);
+            vecpush(stack, &node->node.for_stmt.string);
+
+            vecdes(node->node.for_stmt.body);
             free(node);
             break;
         case N_IDE:

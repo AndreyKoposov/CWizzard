@@ -57,6 +57,7 @@ char* _operator();
 ANode* parser_parse(Vector* tokens) {
     if (!tokens) return NULL;
     _tokens = tokens;
+    i = 0;
     
     ANode* head = ast_create();
     if (!head) return NULL;
@@ -204,7 +205,47 @@ ANode* _if_stmt() {
 }
 
 ANode* _for_stmt() {
-    return NULL;
+    ANode* node = malloc(sizeof(ANode));
+    if (!node) exit(1);
+    node->node.for_stmt.body = vector(sizeof(ANode*), NULL, NULL);
+    node->type = N_FOR;
+
+    // FOR
+    Token* _for = _eat_curr();
+    if (_for->type != FOR) 
+        return _create_error(_for, "Expected 'for'");
+    // IDENT
+    node->node.for_stmt.ident = _ident();
+    // IN
+    Token* in = _eat_curr();
+    if (in->type != IN) 
+        return _create_error(in, "Expected 'in'");
+    // STRING
+    node->node.for_stmt.string = _string();
+    // COLON
+    Token* colon = _eat_curr();
+    if (colon->type != COLON) 
+        return _create_error(colon, "Expected ':'");
+    // EOL
+    Token* eol = _eat_curr();
+    if (eol->type != EOL) 
+        return _create_error(eol, "Expected '\\n'");
+    // TAB
+    Token* tab = _eat_curr();
+    if (tab->type != TAB) 
+        return _create_error(tab, "Expected 'tab'");
+    // STATETMENT+
+    do {
+        ANode* stmt = _statement();
+        vecpush(node->node.for_stmt.body, &stmt);
+    }
+    while (_look_n(0)->type != UNTAB);
+    // UNTAB
+    Token* untab = _eat_curr();
+    if (untab->type != UNTAB) 
+        return _create_error(untab, "Expected end of block");
+
+    return node;
 }
 
 ANode* _assign() {
