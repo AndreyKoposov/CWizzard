@@ -297,13 +297,7 @@ ANode* _expr() {
         return left;
 
     char* oper = _get_value(curr->value);
-    if (curr->type != OR && strcmp(oper, "+") != 0 && strcmp(oper, "-") != 0)
-        return left;
-
-    while (curr->type == OPERATOR && 
-            (curr->type == OR || 
-            strcmp(oper, "+") != 0 || 
-            strcmp(oper, "-") != 0)) {
+    while (curr->type == OPERATOR && (strcmp(oper, "+") == 0 || strcmp(oper, "-") == 0)) {
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
 
@@ -325,7 +319,8 @@ ANode* _expr1() {
     if (curr->type != OPERATOR)
         return left;
 
-    while (curr->type == OPERATOR) {
+    char* oper = _get_value(curr->value);
+    while (curr->type == OPERATOR && (strcmp(oper, "+") != 0 && strcmp(oper, "-") != 0)) {
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
 

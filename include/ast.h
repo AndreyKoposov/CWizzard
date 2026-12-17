@@ -29,7 +29,7 @@ typedef struct node {
         struct { char* value; } ident;
         struct { char* value; } string;
         struct { char msg[32]; } error;
-        struct {} pass;
+        struct { void* pass; } pass;
     } node;
 } ANode;
 

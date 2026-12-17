@@ -42,3 +42,60 @@ void test_parser_2(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+
+void test_parser_3(void) {
+    // Arrange
+    char* str = "number = 2+3*7";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+
+void test_parser_4(void) {
+    // Arrange
+    char* str = "if num <= 7:\n\tapp = exe()";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+
+void test_parser_5(void) {
+    // Arrange
+    char* str = "if num <= 7:\n\tif ver >= 35:\n\t\tapp = cal()\n\tlib = lib()\nlib2 = lib()";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
