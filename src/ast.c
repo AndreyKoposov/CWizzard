@@ -4,6 +4,11 @@
 #include "ast.h"
 
 
+void _print_prefix(int offset) {
+    for (int i = 0; i < offset; i++)
+        printf("--");
+}
+
 ANode* ast_create() {
     ANode* head = (ANode*)malloc(sizeof(ANode));
     if (!head) return NULL;
@@ -13,92 +18,85 @@ ANode* ast_create() {
     return head;
 }
 
-void ast_print(ANode* head) {
-    Vector* children = head->node.program.children;
-    List* queue = list(sizeof(ANode*), NULL, NULL);
+void ast_print(ANode* node, int offset) {
+    _print_prefix(offset);
 
-    for (size_t i = 0; i < vecsize(children); i++) {
-        ANode* child = *(ANode**)vecat(children, i);
-        listpushb(queue, &child);
-    }
-    printf("\n\nprogram~");
-
-    ANode* node;
-    while (listsize(queue) > 0) {
-        listpopf(queue, &node);
-
-        switch (node->type)
-        {
-        case N_ASSIGN:
-            printf("Assign~");
-            listpushb(queue, &node->node.assign.name);
-            listpushb(queue, &node->node.assign.value);
-            break;
-        case N_BINOP:
-            printf("BINOP %s~", node->node.binop.op);
-            listpushb(queue, &node->node.binop.left);
-            listpushb(queue, &node->node.binop.right);
-            break;
-        case N_DOT:
-            printf("DOT~");
-            listpushb(queue, &node->node.dot.value);
-            listpushb(queue, &node->node.dot.field);
-            break;
-        case N_IF:
-            printf("IF~");
-            for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
-                ANode** stmt = vecat(node->node.if_stmt.body, i);
-                listpushb(queue, stmt);
-            }
-            for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
-                ANode** stmt = vecat(node->node.if_stmt.else_body, i);
-                listpushb(queue, stmt);
-            }
-            listpushb(queue, &node->node.if_stmt.cond);
-            break;
-        case N_CALL:
-            printf("CALL~");
-            listpushb(queue, &node->node.call.ident);
-            for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
-                ANode** stmt = vecat(node->node.call.args, i);
-                listpushb(queue, stmt);
-            }
-            break;
-        case N_LIST:
-            printf("LIST~");
-            for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
-                ANode** stmt = vecat(node->node.list.elements, i);
-                listpushb(queue, stmt);
-            }
-            break;
-        case N_FOR:
-            printf("FOR~");
-            for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
-                ANode** stmt = vecat(node->node.for_stmt.body, i);
-                listpushb(queue, stmt);
-            }
-            listpushb(queue, &node->node.for_stmt.ident);
-            listpushb(queue, &node->node.for_stmt.string);
-            break;
-        case N_IDE:
-            printf("%s~", node->node.ident.value);
-            break;
-        case N_NUM:
-            printf("%d~", node->node.number.value);
-            break;
-        case N_STR:
-            printf("%s~", node->node.string.value);
-            break;
-        case N_ERROR:
-            printf("%s~", node->node.error.msg);
-            break;
-        
-        default:
-            break;
+    switch (node->type)
+    {
+    case N_PROG:
+        printf("\nProgram\n");
+        for (size_t i = 0; i < vecsize(node->node.program.children); i++) {
+            ANode* child = *(ANode**)vecat(node->node.program.children, i);
+            ast_print(child, 1+offset);
         }
+        break;
+    case N_ASSIGN:
+        printf("Assign\n");
+        ast_print(node->node.assign.name, 1+offset);
+        ast_print(node->node.assign.value, 1+offset);
+        break;
+    case N_BINOP:
+        printf("BINOP(%s)\n", node->node.binop.op);
+        ast_print(node->node.binop.left, 1+offset);
+        ast_print(node->node.binop.right, 1+offset);
+        break;
+    case N_DOT:
+        printf("DOT\n");
+        ast_print(node->node.dot.value, 1+offset);
+        ast_print(node->node.dot.field, 1+offset);
+        break;
+    case N_IF:
+        printf("IF\n");
+        ast_print(node->node.if_stmt.cond, 1+offset);
+        for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
+            ANode** stmt = vecat(node->node.if_stmt.body, i);
+            ast_print(*stmt, 1+offset);
+        }
+        for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
+            ANode** stmt = vecat(node->node.if_stmt.else_body, i);
+            ast_print(*stmt, 1+offset);
+        }
+        break;
+    case N_CALL:
+        printf("CALL\n");
+        ast_print(node->node.call.ident, 1+offset);
+        for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
+            ANode** stmt = vecat(node->node.call.args, i);
+            ast_print(*stmt, offset+1);
+        }
+        break;
+    case N_LIST:
+        printf("LIST\n");
+        for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
+            ANode** stmt = vecat(node->node.list.elements, i);
+            ast_print(*stmt, 1+offset);
+        }
+        break;
+    case N_FOR:
+        printf("FOR\n");
+        ast_print(node->node.for_stmt.ident, 1+offset);
+        ast_print(node->node.for_stmt.string, 1+offset);
+        for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
+            ANode** stmt = vecat(node->node.for_stmt.body, i);
+            ast_print(*stmt, 1+offset);
+        }
+        break;
+    case N_IDE:
+        printf("%s\n", node->node.ident.value);
+        break;
+    case N_NUM:
+        printf("%d\n", node->node.number.value);
+        break;
+    case N_STR:
+        printf("%s\n", node->node.string.value);
+        break;
+    case N_ERROR:
+        printf("%s\n", node->node.error.msg);
+        break;
+    
+    default:
+        break;
     }
-
-    listdes(queue);
 }
 
 void ast_destroy(ANode* head) {

@@ -17,7 +17,7 @@ void test_parser_1(void) {
     // Assert
     CU_ASSERT_PTR_NOT_NULL(ast);
 
-    ast_print(ast);
+    ast_print(ast, 0);
 
     // Clean up
     ast_destroy(ast);
@@ -36,7 +36,7 @@ void test_parser_2(void) {
     // Assert
     CU_ASSERT_PTR_NOT_NULL(ast);
 
-    ast_print(ast);
+    ast_print(ast, 0);
 
     // Clean up
     ast_destroy(ast);
@@ -55,7 +55,7 @@ void test_parser_3(void) {
     // Assert
     CU_ASSERT_PTR_NOT_NULL(ast);
 
-    ast_print(ast);
+    ast_print(ast, 0);
 
     // Clean up
     ast_destroy(ast);
@@ -74,7 +74,7 @@ void test_parser_4(void) {
     // Assert
     CU_ASSERT_PTR_NOT_NULL(ast);
 
-    ast_print(ast);
+    ast_print(ast, 0);
 
     // Clean up
     ast_destroy(ast);
@@ -93,7 +93,7 @@ void test_parser_5(void) {
     // Assert
     CU_ASSERT_PTR_NOT_NULL(ast);
 
-    ast_print(ast);
+    ast_print(ast, 0);
 
     // Clean up
     ast_destroy(ast);
