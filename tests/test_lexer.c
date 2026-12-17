@@ -118,7 +118,7 @@ void test_3(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 9);
+    CU_ASSERT_EQUAL(vecsize(tokens), 10);
     CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
@@ -146,7 +146,10 @@ void test_3(void) {
     CU_ASSERT_EQUAL(token8.type, S_BRACKET_R);
 
     Token token9 = *(Token*)vecat(tokens, 8);
-    CU_ASSERT_EQUAL(token9.type, EOI);
+    CU_ASSERT_EQUAL(token9.type, UNTAB);
+
+    Token token10 = *(Token*)vecat(tokens, 9);
+    CU_ASSERT_EQUAL(token10.type, EOI);
 
 
     // Clean
@@ -451,7 +454,7 @@ void test_9(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 12);
+    CU_ASSERT_EQUAL(vecsize(tokens), 13);
     CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
@@ -488,7 +491,10 @@ void test_9(void) {
     CU_ASSERT_EQUAL(token12.type, EOL);
 
     Token token13 = *(Token*)vecat(tokens, 11);
-    CU_ASSERT_EQUAL(token13.type, EOI);
+    CU_ASSERT_EQUAL(token13.type, UNTAB);
+
+    Token token14 = *(Token*)vecat(tokens, 12);
+    CU_ASSERT_EQUAL(token14.type, EOI);
 
     // Clean
     for (size_t i = 0; i < vecsize(tokens); i++) {

@@ -206,10 +206,16 @@ int lexer_parse(char* str, Vector* tokens) {
             return row;
         }
 
+        // Добавляем токен
         _add_token(tokens, type, value, row);
         begin = false;
     }
 
+    // Если остались незакрытые TAB-ы, то проставляем нужное количество UNTAB
+    for (int i = 0; i < tabs_global; i++)
+        _add_token(tokens, UNTAB, NULL, row);
+
+    // Добавляем конец ввода
     _add_token(tokens, EOI, NULL, row);
 
     return 0;

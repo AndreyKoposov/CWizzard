@@ -64,7 +64,7 @@ void test_parser_3(void) {
 
 void test_parser_4(void) {
     // Arrange
-    char* str = "if num <= 7:\n\tapp = exe()\n\n";
+    char* str = "if num <= 7:\n\tapp = exe()";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 
