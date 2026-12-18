@@ -49,6 +49,10 @@ void ast_print(ANode* node, int offset) {
         ast_print(node->node.binop.left, 1+offset);
         ast_print(node->node.binop.right, 1+offset);
         break;
+    case N_UNAR:
+        printf("UNAR(%s)\n", node->node.unar.op);
+        ast_print(node->node.unar.term, 1+offset);
+        break;
     case N_DOT:
         printf("DOT\n");
         ast_print(node->node.dot.value, 1+offset);
@@ -140,6 +144,11 @@ void ast_destroy(ANode* head) {
             vecpush(stack, &node->node.binop.left);
             vecpush(stack, &node->node.binop.right);
             free(node->node.binop.op);
+            free(node);
+            break;
+        case N_UNAR:
+            vecpush(stack, &node->node.unar.term);
+            free(node->node.unar.op);
             free(node);
             break;
         case N_DOT:

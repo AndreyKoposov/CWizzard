@@ -68,6 +68,7 @@ int main() {
     if (!CU_add_test(parserS, "#18", test_parser_18)) cleanup();
     if (!CU_add_test(parserS, "#19", test_parser_19)) cleanup();
     if (!CU_add_test(parserS, "#20", test_parser_20)) cleanup();
+    if (!CU_add_test(parserS, "#21", test_parser_21)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

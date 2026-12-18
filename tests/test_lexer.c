@@ -785,7 +785,7 @@ void test_16(void) {
     assert_token(tokens, 2, IN,       "in");
     assert_token(tokens, 3, IF,       "if");
     assert_token(tokens, 4, FOR,      "for");
-    assert_token(tokens, 5, NOT,      "not");
+    assert_token(tokens, 5, OPERATOR, "not");
     assert_token(tokens, 6, ELSE,     "else");
     assert_token(tokens, 7, PASS,     "pass");
     assert_token(tokens, 8, EOI,      NULL);

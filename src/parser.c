@@ -48,6 +48,7 @@ ANode* _assign();
 ANode* _field();
 ANode* _expr();     
 ANode* _expr1(); 
+ANode* _unar(); 
 ANode* _term();
 ANode* _call(); 
 Vector* _args();
@@ -370,7 +371,7 @@ ANode* _expr() {
 }
 
 ANode* _expr1() { 
-    ANode* left = _term();
+    ANode* left = _unar();
     Token* curr = _look_n(0);
     if (curr->type != OPERATOR)
         return left;
@@ -389,13 +390,36 @@ ANode* _expr1() {
         bin->col = curr->col;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
-        bin->node.binop.right = _term();
+        bin->node.binop.right = _unar();
         left = bin;
 
         curr = _look_n(0);
     }
 
     return left;
+}
+
+ANode* _unar() {
+    Token* curr = _look_n(0);
+    if (curr->type != OPERATOR)
+        return _term();
+
+    char* value = _read_value(curr->value);
+
+    ANode* unar = ast_create(N_UNAR);
+    unar->row = curr->row;
+    unar->col = curr->col;
+
+    if (strcmp(value, "not") == 0 || strcmp(value, "-") == 0) {
+        unar->node.unar.op = _operator();
+        unar->node.unar.term = _term();
+    }
+    else {
+        ast_destroy(unar);
+        return ast_create_error(curr, "Expected unar operator");
+    }
+
+    return unar;
 }
 
 ANode* _term() {
@@ -487,13 +511,13 @@ Vector* _list() {
     if (curr->type == S_BRACKET_R)
         return elements;
     // term
-    ANode* arg = _term();
+    ANode* arg = _unar();
     vecpush(elements, &arg);
     // , term
     curr = _look_n(0);
     while (curr->type == COMMA) {
         _eat_curr(); // ,
-        arg = _term();
+        arg = _unar();
         vecpush(elements, &arg);
         curr = _look_n(0);
     }

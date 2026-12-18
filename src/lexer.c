@@ -34,7 +34,7 @@ TokenType _get_keyword(char* value) {
     else if (strcmp(value, "for") == 0)
         return FOR;
     else if (strcmp(value, "not") == 0)
-        return NOT;
+        return OPERATOR;
     else if (strcmp(value, "else") == 0)
         return ELSE;
     else if (strcmp(value, "pass") == 0)
