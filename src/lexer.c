@@ -70,6 +70,7 @@ int lexer_parse(char* str, Vector* tokens) {
     // Token data
     Vector* value = NULL;
     TokenType type = 0;
+    int token_start = 0;
     // Terminator
     char terminator = '\0';
     // Begin state 
@@ -78,6 +79,7 @@ int lexer_parse(char* str, Vector* tokens) {
     for (size_t i = 0; i < len; i++) {
         c = str[i];
         value = NULL;
+        token_start = i;
 
         // Line begin
         if (begin) {
@@ -159,10 +161,10 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // EOL
         else if (c == '\n') {
-            _add_token(tokens, EOL, NULL, row, i-offset);
+            _add_token(tokens, EOL, NULL, row, token_start-offset);
             row++;
             begin = true;
-            offset = i;
+            offset = i+1;
             continue;
         }
         // STRING
@@ -211,7 +213,7 @@ int lexer_parse(char* str, Vector* tokens) {
         }
 
         // Добавляем токен
-        _add_token(tokens, type, value, row, i-offset);
+        _add_token(tokens, type, value, row, token_start-offset);
         begin = false;
     }
 

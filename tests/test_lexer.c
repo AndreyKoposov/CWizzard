@@ -51,7 +51,7 @@ void test_1(void) {
     CU_ASSERT_EQUAL(token1.type, IDENT);
     char* value1 = vectoarr(token1.value);
     CU_ASSERT_STRING_EQUAL(value1, "app");
-    CU_ASSERT_EQUAL(token1.col, 3);
+    CU_ASSERT_EQUAL(token1.col, 1);
 
     Token token2 = *(Token*)vecat(tokens, 1);
     CU_ASSERT_EQUAL(token2.type, ASSIGN);
@@ -62,7 +62,7 @@ void test_1(void) {
     CU_ASSERT_EQUAL(token3.type, IDENT);
     char* value2 = vectoarr(token3.value);
     CU_ASSERT_STRING_EQUAL(value2, "exe");
-    CU_ASSERT_EQUAL(token3.col, 9);
+    CU_ASSERT_EQUAL(token3.col, 7);
 
     Token token4 = *(Token*)vecat(tokens, 3);
     CU_ASSERT_EQUAL(token4.type, R_BRACKET_L);
@@ -117,6 +117,7 @@ void test_2(void) {
 
     Token token5 = *(Token*)vecat(tokens, 4);
     CU_ASSERT_EQUAL(token5.type, IDENT);
+    CU_ASSERT_EQUAL(token5.col, 1);
 
     Token token6 = *(Token*)vecat(tokens, 5);
     CU_ASSERT_EQUAL(token6.type, ASSIGN);
@@ -125,6 +126,7 @@ void test_2(void) {
     CU_ASSERT_EQUAL(token7.type, STRING);
     char* value3 = vectoarr(token7.value);
     CU_ASSERT_STRING_EQUAL(value3, "string");
+    CU_ASSERT_EQUAL(token7.col, 7);
 
     Token token8 = *(Token*)vecat(tokens, 7);
     CU_ASSERT_EQUAL(token8.type, EOI);
@@ -458,12 +460,14 @@ void test_8(void) {
 
     Token token13 = *(Token*)vecat(tokens, 12);
     CU_ASSERT_EQUAL(token13.type, IDENT);
+    CU_ASSERT_EQUAL(token13.col, 1);
 
     Token token14 = *(Token*)vecat(tokens, 13);
     CU_ASSERT_EQUAL(token14.type, ASSIGN);
 
     Token token15 = *(Token*)vecat(tokens, 14);
     CU_ASSERT_EQUAL(token15.type, IDENT);
+    CU_ASSERT_EQUAL(token15.col, 7);
 
     Token token16 = *(Token*)vecat(tokens, 15);
     CU_ASSERT_EQUAL(token16.type, EOI);
