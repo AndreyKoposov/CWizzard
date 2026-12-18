@@ -9,11 +9,18 @@ void _print_prefix(int offset) {
         printf("--");
 }
 
-ANode* ast_create() {
+ANode* ast_create_error(Token* token, char* msg) {
+    ANode* node = ast_create(N_ERROR);
+    snprintf(node->node.error.msg, 64, "Error at line: %ld, %s", token->row, msg);
+
+    return node;
+}
+
+ANode* ast_create(NodeType type) {
     ANode* head = (ANode*)malloc(sizeof(ANode));
     if (!head) return NULL;
 
-    head->type = N_PROG;
+    head->type = type;
 
     return head;
 }
@@ -103,12 +110,10 @@ void ast_print(ANode* node, int offset) {
 }
 
 void ast_destroy(ANode* head) {
-    Vector* stack = vector(sizeof(ANode*), NULL, NULL);
+    if (!head) return;
 
-    for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
-        ANode** child = vecat(head->node.program.children, i);
-        vecpush(stack, child);
-    }
+    Vector* stack = vector(sizeof(ANode*), NULL, NULL);
+    vecpush(stack, &head);
 
     ANode* node;
     while (vecsize(stack) > 0) {
@@ -116,6 +121,14 @@ void ast_destroy(ANode* head) {
 
         switch (node->type)
         {
+        case N_PROG:
+            for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
+                ANode** child = vecat(head->node.program.children, i);
+                vecpush(stack, child);
+            }
+            vecdes(head->node.program.children);
+            free(node);
+            break;
         case N_ASSIGN:
             vecpush(stack, &node->node.assign.name);
             vecpush(stack, &node->node.assign.value);
@@ -197,6 +210,4 @@ void ast_destroy(ANode* head) {
         }
     }
     vecdes(stack);
-    vecdes(head->node.program.children);
-    free(head);
 }

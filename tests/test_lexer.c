@@ -2,6 +2,7 @@
 #include "cstructsv2/structs/vector.h"
 
 #include "lexer.h"
+#include "tokens.h"
 
 
 static void assert_token(Vector* tokens, size_t idx, TokenType type, const char* value) {

@@ -1,30 +1,13 @@
 #include <string.h>
 #include <stdio.h>
 
-#include "lexer.h"
+#include "tokens.h"
 #include "parser.h"
 #include "ast.h"
 
 
 static Vector* _tokens = NULL;
 static size_t i = 0;
-
-void _free_if(ANode* node) {
-    vecdes(node->node.if_stmt.body);
-    vecdes(node->node.if_stmt.else_body);
-
-    free(node->node.if_stmt.cond->node.binop.left);
-    free(node->node.if_stmt.cond->node.binop.right);
-
-    free(node->node.if_stmt.cond);
-    free(node);
-}
-
-void _free_for(ANode* node) {
-    vecdes(node->node.for_stmt.body);
-    free(node->node.for_stmt.ident);
-    free(node);
-}
 
 void _free_call(ANode* node) {
     free(node->node.call.ident);
@@ -47,16 +30,6 @@ Token* _look_n(size_t n) {
         return vecat(_tokens, vecsize(_tokens) - 1);
 
     return vecat(_tokens, i+n);
-}
-
-ANode* _create_error(Token* token, char* msg) {
-    ANode* node = malloc(sizeof(ANode));
-    if (!node) exit(1);
-
-    node->type = N_ERROR;
-    snprintf(node->node.error.msg, 64, "Error at line: %ld, %s", token->row, msg);
-
-    return node;
 }
 
 Vector* _program(); 
@@ -84,7 +57,7 @@ ANode* parser_parse(Vector* tokens) {
     _tokens = tokens;
     i = 0;
     // Создаем верхний узел ast
-    ANode* head = ast_create();
+    ANode* head = ast_create(N_PROG);
     if (!head) return NULL;
     // Запускаем парсинг программы
     Vector* children = _program();
@@ -116,9 +89,7 @@ ANode* _statement() {
         node = _compound_stmt();
     // EOL
     else if (curr->type == EOL) {
-        node = malloc(sizeof(ANode));
-        if (!node) exit(1);
-        node->type = N_PASS;
+        node = ast_create(N_PASS);
         _eat_curr();
     }
     // simple_stmt
@@ -136,10 +107,7 @@ ANode* _simple_stmt() {
     // pass
     if (curr->type == PASS) {
         _eat_curr();
-        ANode* node = malloc(sizeof(ANode));
-        if (!node) exit(1);
-
-        node->type = N_PASS;
+        ANode* node = ast_create(N_PASS);
 
         return node;
     }
@@ -148,7 +116,7 @@ ANode* _simple_stmt() {
         return _assign();
     else {
         _eat_curr();
-        return _create_error(curr, "Expected ident");
+        return ast_create_error(curr, "Expected ident");
     }
 }
 
@@ -162,43 +130,41 @@ ANode* _compound_stmt() {
     else if (curr->type == FOR)
         node = _for_stmt();
     else
-        node = _create_error(curr, "if or for expected");
+        node = ast_create_error(curr, "if or for expected");
 
     return node;
 }
 
 ANode* _if_stmt() {
-    ANode* node = malloc(sizeof(ANode));
-    if (!node) exit(1);
+    ANode* node = ast_create(N_IF);
     node->node.if_stmt.body = vector(sizeof(ANode*), NULL, NULL);
     node->node.if_stmt.else_body = vector(sizeof(ANode*), NULL, NULL);
-    node->type = N_IF;
 
     // IF
     Token* _if = _eat_curr();
     if (_if->type != IF) {
-        _free_if(node);
-        return _create_error(_if, "Expected 'if'");
+        ast_destroy(node);
+        return ast_create_error(_if, "Expected 'if'");
     }
     // EXPR
     node->node.if_stmt.cond = _expr();
     // COLON
     Token* colon = _eat_curr();
     if (colon->type != COLON) {
-        _free_if(node);
-        return _create_error(colon, "Expected ':'");
+        ast_destroy(node);
+        return ast_create_error(colon, "Expected ':'");
     }
     // EOL
     Token* eol = _eat_curr();
     if (eol->type != EOL) {
-        _free_if(node);
-        return _create_error(eol, "Expected new line");
+        ast_destroy(node);
+        return ast_create_error(eol, "Expected new line");
     }
     // TAB
     Token* tab = _eat_curr();
     if (tab->type != TAB) {
-        _free_if(node);
-        return _create_error(tab, "Expected 'tab'");
+        ast_destroy(node);
+        return ast_create_error(tab, "Expected 'tab'");
     }
     // STATETMENT+
     do {
@@ -209,8 +175,8 @@ ANode* _if_stmt() {
     // UNTAB
     Token* untab = _eat_curr();
     if (untab->type != UNTAB) {
-        _free_if(node);
-        return _create_error(untab, "Expected end of block");
+        ast_destroy(node);
+        return ast_create_error(untab, "Expected end of block");
     }
 
     if (_look_n(0)->type != ELSE)
@@ -219,26 +185,26 @@ ANode* _if_stmt() {
     // ELSE
     Token* _else = _eat_curr();
     if (_else->type != ELSE) {
-        _free_if(node);
-        return _create_error(_if, "Expected else");
+        ast_destroy(node);
+        return ast_create_error(_if, "Expected else");
     }
     // COLON
     colon = _eat_curr();
     if (colon->type != COLON) {
-        _free_if(node);
-        return _create_error(colon, "Expected ':'");
+        ast_destroy(node);
+        return ast_create_error(colon, "Expected ':'");
     }
     // EOL
     eol = _eat_curr();
     if (eol->type != EOL) {
-        _free_if(node);
-        return _create_error(eol, "Expected '\\n'");
+        ast_destroy(node);
+        return ast_create_error(eol, "Expected '\\n'");
     }
     // TAB
     tab = _eat_curr();
     if (tab->type != TAB) {
-        _free_if(node);
-        return _create_error(tab, "Expected 'tab'");
+        ast_destroy(node);
+        return ast_create_error(tab, "Expected 'tab'");
     }
     // STATEMENT+
     do {
@@ -249,52 +215,50 @@ ANode* _if_stmt() {
     // UNTAB
     untab = _eat_curr();
     if (untab->type != UNTAB) {
-        _free_if(node);
-        return _create_error(untab, "Expected end of block");
+        ast_destroy(node);
+        return ast_create_error(untab, "Expected end of block");
     }
 
     return node;
 }
 
 ANode* _for_stmt() {
-    ANode* node = malloc(sizeof(ANode));
-    if (!node) exit(1);
+    ANode* node = ast_create(N_FOR);
     node->node.for_stmt.body = vector(sizeof(ANode*), NULL, NULL);
-    node->type = N_FOR;
 
     // FOR
     Token* _for = _eat_curr();
     if (_for->type != FOR) {
-        _free_for(node);
-        return _create_error(_for, "Expected 'for'");
+        ast_destroy(node);
+        return ast_create_error(_for, "Expected 'for'");
     }
     // IDENT
     node->node.for_stmt.ident = _ident();
     // IN
     Token* in = _eat_curr();
     if (in->type != IN) {
-        _free_for(node);
-        return _create_error(in, "Expected 'in'");
+        ast_destroy(node);
+        return ast_create_error(in, "Expected 'in'");
     }
     // STRING
     node->node.for_stmt.string = _string();
     // COLON
     Token* colon = _eat_curr();
     if (colon->type != COLON) {
-        _free_for(node);
-        return _create_error(colon, "Expected ':'");
+        ast_destroy(node);
+        return ast_create_error(colon, "Expected ':'");
     }
     // EOL
     Token* eol = _eat_curr();
     if (eol->type != EOL) {
-        _free_for(node);
-        return _create_error(eol, "Expected '\\n'");
+        ast_destroy(node);
+        return ast_create_error(eol, "Expected '\\n'");
     }
     // TAB
     Token* tab = _eat_curr();
     if (tab->type != TAB) {
-        _free_for(node);
-        return _create_error(tab, "Expected 'tab'");
+        ast_destroy(node);
+        return ast_create_error(tab, "Expected 'tab'");
     }
     // STATETMENT+
     do {
@@ -305,8 +269,8 @@ ANode* _for_stmt() {
     // UNTAB
     Token* untab = _eat_curr();
     if (untab->type != UNTAB) {
-        _free_for(node);
-        return _create_error(untab, "Expected end of block");
+        ast_destroy(node);
+        return ast_create_error(untab, "Expected end of block");
     }
 
     return node;
@@ -318,13 +282,11 @@ ANode* _assign() {
     // =
     Token* assign = _eat_curr();
     if (assign->type != ASSIGN) 
-        return _create_error(assign, "Expected '='");
+        return ast_create_error(assign, "Expected '='");
     // expr
     ANode* expr = _expr();
 
-    ANode* node = malloc(sizeof(ANode));
-    if (!node) exit(1);
-    node->type = N_ASSIGN;
+    ANode* node = ast_create(N_ASSIGN);
     node->node.assign.name = field;
     node->node.assign.value = expr;
 
@@ -338,10 +300,8 @@ ANode* _field() {
     Token* curr = _look_n(0);
     while (curr->type == DOT) {
         _eat_curr();
-        ANode* field = malloc(sizeof(ANode));
-        if (!field) exit(1);
 
-        field->type = N_DOT;
+        ANode* field = ast_create(N_DOT);
         field->node.dot.value = left;
         field->node.dot.field = _field();
         left = field;
@@ -372,11 +332,8 @@ ANode* _expr() {
             strcmp(oper, "or") != 0)
             break;
 
-        ANode* bin = malloc(sizeof(ANode));
-        if (!bin) exit(1);
+        ANode* bin = ast_create(N_BINOP);
 
-        oper = _get_value(curr->value);
-        bin->type = N_BINOP;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
         bin->node.binop.right = _expr1();
@@ -402,11 +359,7 @@ ANode* _expr1() {
             strcmp(oper, "or") == 0)
             break;
 
-        ANode* bin = malloc(sizeof(ANode));
-        if (!bin) exit(1);
-        
-        oper = _get_value(curr->value);
-        bin->type = N_BINOP;
+        ANode* bin = ast_create(N_BINOP);
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
         bin->node.binop.right = _term();
@@ -433,46 +386,41 @@ ANode* _term() {
         ANode* node = _expr();
         Token* curr = _eat_curr();
         if (curr->type != R_BRACKET_R) 
-            return _create_error(curr, "Expected ')'");
+            return ast_create_error(curr, "Expected ')'");
         return node;
     }
     // []
     else if (curr->type == S_BRACKET_L) {
-        ANode* list = malloc(sizeof(ANode));
-        if (!list) exit(1);
-        list->type = N_LIST;
+        ANode* list = ast_create(N_LIST);
 
         _eat_curr(); // [
         list->node.list.elements = _list();
         Token* curr = _eat_curr(); // ]
         if (curr->type != S_BRACKET_R) 
-            return _create_error(curr, "Expected ']'");
+            return ast_create_error(curr, "Expected ']'");
 
         return list;
     }
     else
-        return _create_error(curr, "Expected term");
+        return ast_create_error(curr, "Expected term");
 }
 
 ANode* _call() {
-    ANode* call = malloc(sizeof(ANode));
-    if (!call) exit(1);
-    call->type = N_CALL;
-
+    ANode* call = ast_create(N_CALL);
     call->node.call.ident = _ident();
 
     Token* left = _eat_curr(); // (
     if (left->type != R_BRACKET_L) {
-        _free_call(call);
-        return _create_error(left, "Expected '('");
+        ast_destroy(call);
+        return ast_create_error(left, "Expected '('");
     }
 
     call->node.call.args = _args();
 
     Token* right = _eat_curr(); // )
     if (right->type != R_BRACKET_R) {
-        _free_call(call);
-        return _create_error(right, "Expected ')'");
+        ast_destroy(call);
+        return ast_create_error(right, "Expected ')'");
     }
 
     return call;
@@ -523,12 +471,9 @@ Vector* _list() {
 ANode* _ident() {
     Token* curr = _eat_curr();
     if (curr->type != IDENT)
-        return _create_error(curr, "Expected indetificator");
+        return ast_create_error(curr, "Expected ident");
 
-    ANode* ident = malloc(sizeof(ANode));
-    if (!ident) exit(1);
-
-    ident->type = N_IDE;
+    ANode* ident = ast_create(N_IDE);
     ident->node.ident.value = _get_value(curr->value);
 
     return ident;
@@ -537,43 +482,37 @@ ANode* _ident() {
 ANode* _number() {
     Token* curr = _eat_curr();
     if (curr->type != NUMBER)
-        return _create_error(curr, "Expected number");
-
-    ANode* number = malloc(sizeof(ANode));
-    if (!number) exit(1);
-
-    number->type = N_NUM;
+        return ast_create_error(curr, "Expected number");
 
     char* value = _get_value(curr->value);
+    int int_value = 0;
 
     if (strcmp("true", value) == 0)
-        number->node.number.value = 1;
+        int_value = 1;
     else if (strcmp("false", value) == 0)
-        number->node.number.value = 0;
+        int_value = 0;
     else
-        number->node.number.value = atoi(_get_value(curr->value));
+        int_value = atoi(value);
 
+    ANode* number = ast_create(N_NUM);
+    number->node.number.value = int_value;
+    
     return number;
 }
 
 ANode* _string() {
     Token* curr = _eat_curr();
     if (curr->type != STRING)
-        return _create_error(curr, "Expected string");
+        return ast_create_error(curr, "Expected string");
 
-    ANode* string = malloc(sizeof(ANode));
-    if (!string) exit(1);
-
-    string->type = N_STR;
+    ANode* string = ast_create(N_STR);
     string->node.string.value = _get_value(curr->value);
-
+    
     return string;
 }
 
 char* _operator() {
     Token* oper = _eat_curr();
-    if (oper->type != OPERATOR)
-        return "";
 
     return _get_value(oper->value);
 }

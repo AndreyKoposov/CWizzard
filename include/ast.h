@@ -1,8 +1,9 @@
 #ifndef AST_H
 #define AST_H
 
-#include <stdlib.h>
 #include "cstructsv2/structs/vector.h"
+
+#include "tokens.h"
 
 
 typedef enum node_type {
@@ -33,7 +34,8 @@ typedef struct node {
     } node;
 } ANode;
 
-ANode* ast_create();
+ANode* ast_create_error(Token* token, char* msg);
+ANode* ast_create(NodeType type);
 void ast_print(ANode* head, int offset);
 void ast_destroy(ANode* head);
 
