@@ -21,6 +21,8 @@ ANode* ast_create(NodeType type) {
     if (!head) return NULL;
 
     head->type = type;
+    head->row = 1;
+    head->col = 1;
 
     return head;
 }
@@ -137,6 +139,7 @@ void ast_destroy(ANode* head) {
         case N_BINOP:
             vecpush(stack, &node->node.binop.left);
             vecpush(stack, &node->node.binop.right);
+            free(node->node.binop.op);
             free(node);
             break;
         case N_DOT:
@@ -190,12 +193,14 @@ void ast_destroy(ANode* head) {
             free(node);
             break;
         case N_IDE:
+            free(node->node.ident.value);
             free(node);
             break;
         case N_NUM:
             free(node);
             break;
         case N_STR:
+            free(node->node.string.value);
             free(node);
             break;
         case N_ERROR:

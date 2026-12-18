@@ -14,7 +14,13 @@ void _free_call(ANode* node) {
     free(node);
 }
 
+// Возвращает копию данных
 char* _get_value(Vector* value) {
+    return vectoarr(value);
+}
+
+// Возвращает ссылку на данные
+char* _read_value(Vector* value) {
     return vecat(value, 0);
 }
 
@@ -90,6 +96,8 @@ ANode* _statement() {
     // EOL
     else if (curr->type == EOL) {
         node = ast_create(N_PASS);
+        node->row = curr->row;
+        node->col = curr->col;
         _eat_curr();
     }
     // simple_stmt
@@ -108,6 +116,8 @@ ANode* _simple_stmt() {
     if (curr->type == PASS) {
         _eat_curr();
         ANode* node = ast_create(N_PASS);
+        node->row = curr->row;
+        node->col = curr->col;
 
         return node;
     }
@@ -142,6 +152,8 @@ ANode* _if_stmt() {
 
     // IF
     Token* _if = _eat_curr();
+    node->row = _if->row;
+    node->col = _if->col;
     if (_if->type != IF) {
         ast_destroy(node);
         return ast_create_error(_if, "Expected 'if'");
@@ -228,6 +240,8 @@ ANode* _for_stmt() {
 
     // FOR
     Token* _for = _eat_curr();
+    node->row = _for->row;
+    node->col = _for->col;
     if (_for->type != FOR) {
         ast_destroy(node);
         return ast_create_error(_for, "Expected 'for'");
@@ -287,6 +301,9 @@ ANode* _assign() {
     ANode* expr = _expr();
 
     ANode* node = ast_create(N_ASSIGN);
+
+    node->row = field->row;
+    node->col = field->col;
     node->node.assign.name = field;
     node->node.assign.value = expr;
 
@@ -302,6 +319,9 @@ ANode* _field() {
         _eat_curr();
 
         ANode* field = ast_create(N_DOT);
+
+        field->row = curr->row;
+        field->col = curr->col;
         field->node.dot.value = left;
         field->node.dot.field = _field();
         left = field;
@@ -324,9 +344,9 @@ ANode* _expr() {
     if (curr->type != OPERATOR)
         return left;
 
-    char* oper = _get_value(curr->value);
+    char* oper = _read_value(curr->value);
     while (curr->type == OPERATOR) {
-        oper = _get_value(curr->value);
+        oper = _read_value(curr->value);
         if (strcmp(oper, "+") != 0 && 
             strcmp(oper, "-") != 0 && 
             strcmp(oper, "or") != 0)
@@ -334,6 +354,8 @@ ANode* _expr() {
 
         ANode* bin = ast_create(N_BINOP);
 
+        bin->row = curr->row;
+        bin->col = curr->col;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
         bin->node.binop.right = _expr1();
@@ -351,15 +373,18 @@ ANode* _expr1() {
     if (curr->type != OPERATOR)
         return left;
 
-    char* oper = _get_value(curr->value);
+    char* oper = _read_value(curr->value);
     while (curr->type == OPERATOR) {
-        oper = _get_value(curr->value);
+        oper = _read_value(curr->value);
         if (strcmp(oper, "+") == 0 || 
             strcmp(oper, "-") == 0 || 
             strcmp(oper, "or") == 0)
             break;
 
         ANode* bin = ast_create(N_BINOP);
+
+        bin->row = curr->row;
+        bin->col = curr->col;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
         bin->node.binop.right = _term();
@@ -392,6 +417,8 @@ ANode* _term() {
     // []
     else if (curr->type == S_BRACKET_L) {
         ANode* list = ast_create(N_LIST);
+        list->row = curr->row;
+        list->col = curr->col;
 
         _eat_curr(); // [
         list->node.list.elements = _list();
@@ -407,7 +434,11 @@ ANode* _term() {
 
 ANode* _call() {
     ANode* call = ast_create(N_CALL);
-    call->node.call.ident = _ident();
+    ANode* ident = _ident();
+
+    call->node.call.ident = ident;
+    call->row = ident->row;
+    call->col = ident->col;
 
     Token* left = _eat_curr(); // (
     if (left->type != R_BRACKET_L) {
@@ -475,6 +506,8 @@ ANode* _ident() {
 
     ANode* ident = ast_create(N_IDE);
     ident->node.ident.value = _get_value(curr->value);
+    ident->row = ident->row;
+    ident->col = ident->col;
 
     return ident;
 }
@@ -484,9 +517,10 @@ ANode* _number() {
     if (curr->type != NUMBER)
         return ast_create_error(curr, "Expected number");
 
-    char* value = _get_value(curr->value);
+    char* value = _read_value(curr->value);
     int int_value = 0;
 
+    // true -> 1 | false -> 0
     if (strcmp("true", value) == 0)
         int_value = 1;
     else if (strcmp("false", value) == 0)
@@ -507,6 +541,8 @@ ANode* _string() {
 
     ANode* string = ast_create(N_STR);
     string->node.string.value = _get_value(curr->value);
+    string->row = curr->row;
+    string->col = curr->col;
     
     return string;
 }

@@ -14,6 +14,8 @@ typedef enum node_type {
 
 typedef struct node {
     NodeType type;
+    size_t row;
+    size_t col;
     union {
         struct { Vector* children; } program;
         struct { struct node* name; struct node* value; } assign;
