@@ -7,8 +7,8 @@
 #define TAB_SPACES 4
 
 
-void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row) {
-    Token token = {type, value, row};
+void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row, size_t col) {
+    Token token = {type, value, row, col+1};
     vecpush(tokens, &token);
 }
 
@@ -65,6 +65,7 @@ int lexer_parse(char* str, Vector* tokens) {
     // counters
     char c = 0;
     int row = 1;
+    int offset = 0;
     int tabs_global = 0;
     // Token data
     Vector* value = NULL;
@@ -97,10 +98,10 @@ int lexer_parse(char* str, Vector* tokens) {
             // Если больше - добавляем TABы, если меньше - убираем TABы, если столько же - оставляем как есть
             // TABS
             for (int j = 0; j < diff; j++)
-                _add_token(tokens, TAB, NULL, row);
+                _add_token(tokens, TAB, NULL, row, 0);
             // UNTABS (Если diff положительный, то для -diff j всегда будет больше)
             for (int j = 0; j < -diff; j++)
-                _add_token(tokens, UNTAB, NULL, row);
+                _add_token(tokens, UNTAB, NULL, row, 0);
             // Увеличиваем/уменьшаем число табуляций в коде
             tabs_global += diff;
             i--;
@@ -158,9 +159,10 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // EOL
         else if (c == '\n') {
-            _add_token(tokens, EOL, NULL, row);
+            _add_token(tokens, EOL, NULL, row, i-offset);
             row++;
             begin = true;
+            offset = i;
             continue;
         }
         // STRING
@@ -209,16 +211,16 @@ int lexer_parse(char* str, Vector* tokens) {
         }
 
         // Добавляем токен
-        _add_token(tokens, type, value, row);
+        _add_token(tokens, type, value, row, i-offset);
         begin = false;
     }
 
     // Если остались незакрытые TAB-ы, то проставляем нужное количество UNTAB
     for (int i = 0; i < tabs_global; i++)
-        _add_token(tokens, UNTAB, NULL, row);
+        _add_token(tokens, UNTAB, NULL, row, 0);
 
     // Добавляем конец ввода
-    _add_token(tokens, EOI, NULL, row);
+    _add_token(tokens, EOI, NULL, row+1, 0);
 
     return 0;
 }

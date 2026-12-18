@@ -15,6 +15,7 @@ typedef struct token {
     TokenType type;
     Vector* value;
     size_t row;
+    size_t col;
 } Token;
 
 

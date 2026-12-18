@@ -51,15 +51,18 @@ void test_1(void) {
     CU_ASSERT_EQUAL(token1.type, IDENT);
     char* value1 = vectoarr(token1.value);
     CU_ASSERT_STRING_EQUAL(value1, "app");
+    CU_ASSERT_EQUAL(token1.col, 3);
 
     Token token2 = *(Token*)vecat(tokens, 1);
     CU_ASSERT_EQUAL(token2.type, ASSIGN);
     CU_ASSERT_PTR_NULL(token2.value);
+    CU_ASSERT_EQUAL(token2.col, 5);
 
     Token token3 = *(Token*)vecat(tokens, 2);
     CU_ASSERT_EQUAL(token3.type, IDENT);
     char* value2 = vectoarr(token3.value);
     CU_ASSERT_STRING_EQUAL(value2, "exe");
+    CU_ASSERT_EQUAL(token3.col, 9);
 
     Token token4 = *(Token*)vecat(tokens, 3);
     CU_ASSERT_EQUAL(token4.type, R_BRACKET_L);
