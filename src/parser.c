@@ -365,13 +365,17 @@ ANode* _expr() {
         return left;
 
     char* oper = _get_value(curr->value);
-    while (curr->type == OPERATOR && 
-            (strcmp(oper, "+") == 0 || 
-             strcmp(oper, "-") == 0 || 
-            strcmp(oper, "or") == 0)) {
+    while (curr->type == OPERATOR) {
+        oper = _get_value(curr->value);
+        if (strcmp(oper, "+") != 0 && 
+            strcmp(oper, "-") != 0 && 
+            strcmp(oper, "or") != 0)
+            break;
+
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
 
+        oper = _get_value(curr->value);
         bin->type = N_BINOP;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
@@ -391,13 +395,17 @@ ANode* _expr1() {
         return left;
 
     char* oper = _get_value(curr->value);
-    while (curr->type == OPERATOR && 
-            (strcmp(oper, "+") != 0 && 
-             strcmp(oper, "-") != 0 &&
-            strcmp(oper, "or") != 0)) {
+    while (curr->type == OPERATOR) {
+        oper = _get_value(curr->value);
+        if (strcmp(oper, "+") == 0 || 
+            strcmp(oper, "-") == 0 || 
+            strcmp(oper, "or") == 0)
+            break;
+
         ANode* bin = malloc(sizeof(ANode));
         if (!bin) exit(1);
-
+        
+        oper = _get_value(curr->value);
         bin->type = N_BINOP;
         bin->node.binop.left = left;
         bin->node.binop.op = _operator();
