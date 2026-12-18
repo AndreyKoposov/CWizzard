@@ -295,8 +295,10 @@ ANode* _assign() {
     ANode* field = _field();
     // =
     Token* assign = _eat_curr();
-    if (assign->type != ASSIGN) 
+    if (assign->type != ASSIGN) {
+        ast_destroy(field);
         return ast_create_error(assign, "Expected '='");
+    }
     // expr
     ANode* expr = _expr();
 

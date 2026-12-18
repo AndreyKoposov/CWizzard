@@ -175,3 +175,212 @@ void test_parser_9(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+// comparison operators
+void test_parser_10(void) {
+    // Arrange
+    char* str = "if a == b:\n\tx = 1";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// logical and/or
+void test_parser_11(void) {
+    // Arrange
+    char* str = "if a or b and c:\n\tx = 1";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// if-else
+void test_parser_12(void) {
+    // Arrange
+    char* str = "if a < 2:\n\tx = 1\nelse:\n\tx = 2";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// if-else with multiple statements in both branches
+void test_parser_13(void) {
+    // Arrange
+    char* str = "if a < 2:\n\tx = 1\n\ty = 2\nelse:\n\tx = 3\n\ty = 4";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// nested if-else
+void test_parser_14(void) {
+    // Arrange
+    char* str = "if a:\n\tif b:\n\t\tx = 1\n\telse:\n\t\tx = 2\nelse:\n\tx = 3";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// nested for
+void test_parser_15(void) {
+    // Arrange
+    char* str = "for a in \"x\":\n\tfor b in \"y\":\n\t\tx = 1";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// nested lists
+void test_parser_16(void) {
+    // Arrange
+    char* str = "x = [[1, 2], [3, 4], []]";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// nested calls
+void test_parser_17(void) {
+    // Arrange
+    char* str = "x = foo(a=bar(x=1), b=baz(y=2))";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// chained dots
+void test_parser_18(void) {
+    // Arrange
+    char* str = "a.b.c.d = x";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// empty lines between statements
+void test_parser_19(void) {
+    // Arrange
+    char* str = "a = 1\n\n\nb = 2";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// error: if without body
+void test_parser_20(void) {
+    // Arrange
+    char* str = "if a < 2:\n";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

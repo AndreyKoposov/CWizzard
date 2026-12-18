@@ -222,7 +222,7 @@ int lexer_parse(char* str, Vector* tokens) {
         _add_token(tokens, UNTAB, NULL, row, 0);
 
     // Добавляем конец ввода
-    _add_token(tokens, EOI, NULL, row+1, 0);
+    _add_token(tokens, EOI, NULL, row, 0);
 
     return 0;
 }
