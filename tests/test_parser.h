@@ -3,3 +3,7 @@ void test_parser_2(void);
 void test_parser_3(void);
 void test_parser_4(void);
 void test_parser_5(void);
+void test_parser_6(void);
+void test_parser_7(void);
+void test_parser_8(void);
+void test_parser_9(void);

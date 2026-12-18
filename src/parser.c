@@ -12,11 +12,22 @@ static size_t i = 0;
 void _free_if(ANode* node) {
     vecdes(node->node.if_stmt.body);
     vecdes(node->node.if_stmt.else_body);
+
+    free(node->node.if_stmt.cond->node.binop.left);
+    free(node->node.if_stmt.cond->node.binop.right);
+
+    free(node->node.if_stmt.cond);
     free(node);
 }
 
 void _free_for(ANode* node) {
     vecdes(node->node.for_stmt.body);
+    free(node->node.for_stmt.ident);
+    free(node);
+}
+
+void _free_call(ANode* node) {
+    free(node->node.call.ident);
     free(node);
 }
 
@@ -25,19 +36,15 @@ char* _get_value(Vector* value) {
 }
 
 Token* _eat_curr() {
-    if (i >= vecsize(_tokens)) { 
-        fprintf(stderr, "Parser, _eat_curr(): i out of bounds");
-        exit(1);
-    }
+    if (i >= vecsize(_tokens)) 
+        return vecat(_tokens, vecsize(_tokens) - 1);
 
     return vecat(_tokens, i++);
 }
 
 Token* _look_n(size_t n) {
-    if (i+n >= vecsize(_tokens)) { 
-        fprintf(stderr, "Parser, _look_n(): i out of bounds");
-        exit(1); 
-    }
+    if (i+n >= vecsize(_tokens)) 
+        return vecat(_tokens, vecsize(_tokens) - 1);
 
     return vecat(_tokens, i+n);
 }
@@ -47,7 +54,7 @@ ANode* _create_error(Token* token, char* msg) {
     if (!node) exit(1);
 
     node->type = N_ERROR;
-    snprintf(node->node.error.msg, 32, "Error at line: %ld, %s", token->row, msg);
+    snprintf(node->node.error.msg, 64, "Error at line: %ld, %s", token->row, msg);
 
     return node;
 }
@@ -128,6 +135,7 @@ ANode* _simple_stmt() {
     Token* curr = _look_n(0);
     // pass
     if (curr->type == PASS) {
+        _eat_curr();
         ANode* node = malloc(sizeof(ANode));
         if (!node) exit(1);
 
@@ -138,8 +146,10 @@ ANode* _simple_stmt() {
     // assign
     else if (curr->type == IDENT)
         return _assign();
-    else
+    else {
+        _eat_curr();
         return _create_error(curr, "Expected ident");
+    }
 }
 
 ANode* _compound_stmt() {
@@ -182,7 +192,7 @@ ANode* _if_stmt() {
     Token* eol = _eat_curr();
     if (eol->type != EOL) {
         _free_if(node);
-        return _create_error(eol, "Expected '\\n'");
+        return _create_error(eol, "Expected new line");
     }
     // TAB
     Token* tab = _eat_curr();
@@ -313,6 +323,7 @@ ANode* _assign() {
     ANode* expr = _expr();
 
     ANode* node = malloc(sizeof(ANode));
+    if (!node) exit(1);
     node->type = N_ASSIGN;
     node->node.assign.name = field;
     node->node.assign.value = expr;
@@ -443,14 +454,18 @@ ANode* _call() {
     call->node.call.ident = _ident();
 
     Token* left = _eat_curr(); // (
-    if (left->type != R_BRACKET_L)
+    if (left->type != R_BRACKET_L) {
+        _free_call(call);
         return _create_error(left, "Expected '('");
+    }
 
     call->node.call.args = _args();
 
     Token* right = _eat_curr(); // )
-    if (right->type != R_BRACKET_R)
+    if (right->type != R_BRACKET_R) {
+        _free_call(call);
         return _create_error(right, "Expected ')'");
+    }
 
     return call;
 }

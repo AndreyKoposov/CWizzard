@@ -93,6 +93,9 @@ void ast_print(ANode* node, int offset) {
     case N_ERROR:
         printf("%s\n", node->node.error.msg);
         break;
+    case N_PASS:
+        printf("pass\n");
+        break;
     
     default:
         break;

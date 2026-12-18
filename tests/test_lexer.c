@@ -960,4 +960,24 @@ void test_26(void) {
 
     destroy_tokens(tokens);
 }
+// pass
+void test_27(void) {
+    int status;
+    Vector* tokens = lex("if i < 3:\n\tpass", &status);
 
+    CU_ASSERT_EQUAL(status, 0);
+
+    CU_ASSERT_EQUAL(vecsize(tokens), 10);
+    assert_token(tokens, 0,  IF,        "if");
+    assert_token(tokens, 1,  IDENT,     "i");
+    assert_token(tokens, 2,  OPERATOR,  "<");
+    assert_token(tokens, 3,  NUMBER,    "3");
+    assert_token(tokens, 4,  COLON,     NULL);
+    assert_token(tokens, 5,  EOL,       NULL);
+    assert_token(tokens, 6,  TAB,       NULL);
+    assert_token(tokens, 7,  PASS,      "pass");
+    assert_token(tokens, 8,  UNTAB,     NULL);
+    assert_token(tokens, 9,  EOI,       NULL);
+
+    destroy_tokens(tokens);
+}
