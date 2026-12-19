@@ -255,7 +255,7 @@ ANode* _for_stmt() {
         ast_destroy(node);
         return ast_create_error(in, "Expected 'in'");
     }
-    // STRING
+    // EXPR
     node->node.for_stmt.expr = _expr();
     // COLON
     Token* colon = _eat_curr();

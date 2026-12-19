@@ -442,3 +442,22 @@ void test_parser_23(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+// error: for without 'in'
+void test_parser_24(void) {
+    // Arrange
+    char* str = "for f \"dir\":\n\tx = 1";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

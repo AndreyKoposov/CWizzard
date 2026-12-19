@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include <cstructsv2/structs/list.h>
 
 #include "ast.h"
@@ -19,6 +20,8 @@ ANode* ast_create_error(Token* token, char* msg) {
 ANode* ast_create(NodeType type) {
     ANode* head = (ANode*)malloc(sizeof(ANode));
     if (!head) return NULL;
+
+    memset(head, 0, sizeof(ANode));
 
     head->type = type;
     head->row = 1;
@@ -128,88 +131,122 @@ void ast_destroy(ANode* head) {
         switch (node->type)
         {
         case N_PROG:
-            for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
-                ANode** child = vecat(head->node.program.children, i);
-                vecpush(stack, child);
+            if (head->node.program.children) {
+                for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
+                    ANode** child = vecat(head->node.program.children, i);
+                    vecpush(stack, child);
+                }
+                vecdes(head->node.program.children);
             }
-            vecdes(head->node.program.children);
+
             free(node);
             break;
         case N_ASSIGN:
-            vecpush(stack, &node->node.assign.name);
-            vecpush(stack, &node->node.assign.value);
+            if (node->node.assign.name)
+                vecpush(stack, &node->node.assign.name);
+            if (node->node.assign.value)
+                vecpush(stack, &node->node.assign.value);
+
             free(node);
             break;
         case N_BINOP:
-            vecpush(stack, &node->node.binop.left);
-            vecpush(stack, &node->node.binop.right);
-            free(node->node.binop.op);
+            if (node->node.binop.left)
+                vecpush(stack, &node->node.binop.left);
+            if (node->node.binop.right)
+                vecpush(stack, &node->node.binop.right);
+            if (node->node.binop.op)
+                free(node->node.binop.op);
+
             free(node);
             break;
         case N_UNAR:
-            vecpush(stack, &node->node.unar.term);
-            free(node->node.unar.op);
+            if (node->node.unar.term)
+                vecpush(stack, &node->node.unar.term);
+            if (node->node.unar.op)
+                free(node->node.unar.op);
+
             free(node);
             break;
         case N_DOT:
-            vecpush(stack, &node->node.dot.value);
-            vecpush(stack, &node->node.dot.field);
+            if (node->node.dot.value)
+                vecpush(stack, &node->node.dot.value);
+            if (node->node.dot.field)
+                vecpush(stack, &node->node.dot.field);
+
             free(node);
             break;
         case N_IF:
-            for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
-                ANode** stmt = vecat(node->node.if_stmt.body, i);
-                vecpush(stack, stmt);
+            if (node->node.if_stmt.body) {
+                for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
+                    ANode** stmt = vecat(node->node.if_stmt.body, i);
+                    vecpush(stack, stmt);
+                }
+                vecdes(node->node.if_stmt.body);
             }
-            for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
-                ANode** stmt = vecat(node->node.if_stmt.else_body, i);
-                vecpush(stack, stmt);
+            if (node->node.if_stmt.else_body) {
+                for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
+                    ANode** stmt = vecat(node->node.if_stmt.else_body, i);
+                    vecpush(stack, stmt);
+                }
+                vecdes(node->node.if_stmt.else_body);
             }
-            vecpush(stack, &node->node.if_stmt.cond);
+            if (node->node.if_stmt.cond)
+                vecpush(stack, &node->node.if_stmt.cond);
             
-            vecdes(node->node.if_stmt.body);
-            vecdes(node->node.if_stmt.else_body);
             free(node);
             break;
         case N_CALL:
-            vecpush(stack, &node->node.call.ident);
-            for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
-                ANode** stmt = vecat(node->node.call.args, i);
-                vecpush(stack, stmt);
+            if (node->node.call.ident)
+                vecpush(stack, &node->node.call.ident);
+            if (node->node.call.args) {
+                for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
+                    ANode** stmt = vecat(node->node.call.args, i);
+                    vecpush(stack, stmt);
+                }
+                vecdes(node->node.call.args);
             }
 
-            vecdes(node->node.call.args);
             free(node);
             break;
         case N_LIST:
-            for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
-                ANode** stmt = vecat(node->node.list.elements, i);
-                vecpush(stack, stmt);
+            if (node->node.list.elements) {
+                for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
+                    ANode** stmt = vecat(node->node.list.elements, i);
+                    vecpush(stack, stmt);
+                }
+                vecdes(node->node.list.elements);
             }
 
-            vecdes(node->node.list.elements);
             free(node);
             break;
         case N_FOR:
-            for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
-                ANode** stmt = vecat(node->node.for_stmt.body, i);
-                vecpush(stack, stmt);
+            if (node->node.for_stmt.body) {
+                for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
+                    ANode** stmt = vecat(node->node.for_stmt.body, i);
+                    vecpush(stack, stmt);
+                }
+                vecdes(node->node.for_stmt.body);
             }
-            vecpush(stack, &node->node.for_stmt.ident);
-            vecpush(stack, &node->node.for_stmt.expr);
+            if (node->node.for_stmt.ident)
+                vecpush(stack, &node->node.for_stmt.ident);
+            if (node->node.for_stmt.expr)
+                vecpush(stack, &node->node.for_stmt.expr);
 
-            vecdes(node->node.for_stmt.body);
             free(node);
             break;
         case N_IDE:
-            free(node->node.ident.value);
+            if (node->node.ident.value)
+                free(node->node.ident.value);
+
             free(node);
             break;
         case N_NUM:
             free(node);
             break;
         case N_STR:
-            free(node->node.string.value);
+            if (node->node.string.value)
+                free(node->node.string.value);
+
             free(node);
             break;
         case N_ERROR:
