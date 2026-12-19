@@ -436,8 +436,10 @@ ANode* _term() {
         _eat_curr();
         ANode* node = _expr();
         Token* curr = _eat_curr();
-        if (curr->type != R_BRACKET_R) 
+        if (curr->type != R_BRACKET_R) {
+            ast_destroy(node);
             return ast_create_error(curr, "Expected ')'");
+        }
         return node;
     }
     // []
@@ -449,8 +451,10 @@ ANode* _term() {
         _eat_curr(); // [
         list->node.list.elements = _list();
         Token* curr = _eat_curr(); // ]
-        if (curr->type != S_BRACKET_R) 
+        if (curr->type != S_BRACKET_R) {
+            ast_destroy(list);
             return ast_create_error(curr, "Expected ']'");
+        }
 
         return list;
     }
