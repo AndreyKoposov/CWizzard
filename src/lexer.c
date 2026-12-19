@@ -67,6 +67,7 @@ int lexer_parse(char* str, Vector* tokens) {
     int row = 1;
     int offset = 0;
     int tabs_global = 0;
+    int in_brackets = 0;
     // Token data
     Vector* value = NULL;
     TokenType type = 0;
@@ -82,7 +83,7 @@ int lexer_parse(char* str, Vector* tokens) {
         token_start = i;
 
         // Line begin
-        if (begin) {
+        if (begin && !in_brackets) {
             int tabs_local = 0;
             int spaces = 0;
             // Считаем число пробелов
@@ -133,18 +134,22 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // LEFT ROUND BRACKET
         else if (c == '(') {
+            in_brackets++;
             type = R_BRACKET_L;
         }
         // RIGHT ROUND BRACKET
         else if (c == ')') {
+            in_brackets--;
             type = R_BRACKET_R;
         }
         // LEFT SQUARE BRACKET
         else if (c == '[') {
+            in_brackets++;
             type = S_BRACKET_L;
         }
         // RIGHT SQUARE BRACKET
         else if (c == ']') {
+            in_brackets--;
             type = S_BRACKET_R;
         }
         // DOT
@@ -161,7 +166,8 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // EOL
         else if (c == '\n') {
-            _add_token(tokens, EOL, NULL, row, token_start-offset);
+            if (!in_brackets)
+                _add_token(tokens, EOL, NULL, row, token_start-offset);
             row++;
             begin = true;
             offset = i+1;

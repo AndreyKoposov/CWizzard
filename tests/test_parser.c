@@ -404,3 +404,41 @@ void test_parser_21(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+// multiline args and list
+void test_parser_22(void) {
+    // Arrange
+    char* str = "list = [\n\tel1,\n\tel2]\na = fun(\n\targ1=1,\n\targ2=2\n)";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// call priority
+void test_parser_23(void) {
+    // Arrange
+    char* str = "x = 3 - 7 * abc()";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    ast_print(ast, 0);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

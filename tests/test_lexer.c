@@ -989,3 +989,33 @@ void test_27(void) {
 
     destroy_tokens(tokens);
 }
+// multi line args and list
+void test_28(void) {
+    int status;
+    Vector* tokens = lex("list = [\n\tel1,\n\tel2]\nfun(\n\targ1=1,\n\targ2=2\n)", &status);
+
+    CU_ASSERT_EQUAL(status, 0);
+
+    CU_ASSERT_EQUAL(vecsize(tokens), 19);
+    assert_token(tokens, 0,  IDENT,       "list");
+    assert_token(tokens, 1,  ASSIGN,      NULL);
+    assert_token(tokens, 2,  S_BRACKET_L, NULL);
+    assert_token(tokens, 3,  IDENT,       "el1");
+    assert_token(tokens, 4,  COMMA,       NULL);
+    assert_token(tokens, 5,  IDENT,       "el2");
+    assert_token(tokens, 6,  S_BRACKET_R, NULL);
+    assert_token(tokens, 7,  EOL,         NULL);
+    assert_token(tokens, 8,  IDENT,       "fun");
+    assert_token(tokens, 9,  R_BRACKET_L, NULL);
+    assert_token(tokens, 10, IDENT,       "arg1");
+    assert_token(tokens, 11, ASSIGN,       NULL);
+    assert_token(tokens, 12, NUMBER,       "1");
+    assert_token(tokens, 13, COMMA,        NULL);
+    assert_token(tokens, 14, IDENT,        "arg2");
+    assert_token(tokens, 15, ASSIGN,       NULL);
+    assert_token(tokens, 16, NUMBER,       "2");
+    assert_token(tokens, 17, R_BRACKET_R,  NULL);
+    assert_token(tokens, 18, EOI,          NULL);
+
+    destroy_tokens(tokens);
+}

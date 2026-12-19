@@ -47,6 +47,7 @@ int main() {
     if (!CU_add_test(lexerS, "#25", test_25)) cleanup();
     if (!CU_add_test(lexerS, "#26", test_26)) cleanup();
     if (!CU_add_test(lexerS, "#27", test_27)) cleanup();
+    if (!CU_add_test(lexerS, "#28", test_28)) cleanup();
 
     if (!CU_add_test(parserS, "#1", test_parser_1)) cleanup();
     if (!CU_add_test(parserS, "#2", test_parser_2)) cleanup();
@@ -69,6 +70,7 @@ int main() {
     if (!CU_add_test(parserS, "#19", test_parser_19)) cleanup();
     if (!CU_add_test(parserS, "#20", test_parser_20)) cleanup();
     if (!CU_add_test(parserS, "#21", test_parser_21)) cleanup();
+    if (!CU_add_test(parserS, "#22", test_parser_22)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();
