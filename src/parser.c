@@ -256,7 +256,7 @@ ANode* _for_stmt() {
         return ast_create_error(in, "Expected 'in'");
     }
     // STRING
-    node->node.for_stmt.string = _string();
+    node->node.for_stmt.expr = _expr();
     // COLON
     Token* colon = _eat_curr();
     if (colon->type != COLON) {

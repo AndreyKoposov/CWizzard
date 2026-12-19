@@ -88,7 +88,7 @@ void ast_print(ANode* node, int offset) {
     case N_FOR:
         printf("FOR\n");
         ast_print(node->node.for_stmt.ident, 1+offset);
-        ast_print(node->node.for_stmt.string, 1+offset);
+        ast_print(node->node.for_stmt.expr, 1+offset);
         for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
             ANode** stmt = vecat(node->node.for_stmt.body, i);
             ast_print(*stmt, 1+offset);
@@ -196,7 +196,7 @@ void ast_destroy(ANode* head) {
                 vecpush(stack, stmt);
             }
             vecpush(stack, &node->node.for_stmt.ident);
-            vecpush(stack, &node->node.for_stmt.string);
+            vecpush(stack, &node->node.for_stmt.expr);
 
             vecdes(node->node.for_stmt.body);
             free(node);

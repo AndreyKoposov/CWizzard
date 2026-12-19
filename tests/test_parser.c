@@ -423,10 +423,10 @@ void test_parser_22(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
-// call priority
+// for with expr
 void test_parser_23(void) {
     // Arrange
-    char* str = "x = 3 - 7 * abc()";
+    char* str = "for a in files():\n\ta = filter()";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 

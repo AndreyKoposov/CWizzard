@@ -20,3 +20,4 @@ void test_parser_19(void);
 void test_parser_20(void);
 void test_parser_21(void);
 void test_parser_22(void);
+void test_parser_23(void);

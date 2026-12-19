@@ -10,7 +10,7 @@ compound_stmt -> if_stmt
 if_stmt     -> IF expr COLON EOL TAB statement+ UNTAB
                (ELSE COLON EOL TAB statement+ UNTAB)?
 
-for_stmt    -> FOR IDENT IN STRING COLON EOL TAB statement+ UNTAB
+for_stmt    -> FOR IDENT IN expr COLON EOL TAB statement+ UNTAB
 
 assign      -> field ASSIGN expr
 field       -> IDENT (DOT IDENT)*
@@ -21,4 +21,4 @@ unar        -> (not | -) term
 term        -> STRING | NUMBER | IDENT | '(' expr ')' | '[' list ']'
 call        -> IDENT '(' args ')'
 args        -> (assign (',' assign)*)?
-list        -> (term (',' term)*)?
+list        -> (unar (',' unar)*)?
