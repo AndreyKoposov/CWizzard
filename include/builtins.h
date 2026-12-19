@@ -6,10 +6,10 @@
 
 typedef struct _arg {
     Vector* field;
-    Value* value;
+    Value value;
 } Arg;
 
-typedef Value* (*builtin)(Vector* args);
+typedef Value (*builtin)(Vector* args);
 
 
 #endif

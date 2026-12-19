@@ -3,7 +3,7 @@
 
 
 typedef enum _value_type {
-    V_NUMBER, V_STRING, V_LIST, V_TARGET
+    V_NUMBER, V_STRING, V_LIST, V_TARGET, V_ERROR
 } ValueType;
 
 typedef struct _value {
@@ -14,6 +14,7 @@ typedef struct _value {
         int num;
         Vector* list;
         void* target;
+        char* error;
     } data;
 } Value;
 
