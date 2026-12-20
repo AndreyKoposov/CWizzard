@@ -1,6 +1,10 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
+#include <string.h>
 
 #include "value.h"
+#include "builtins.h"
 
 
 void _value_print(Value value) {
@@ -19,6 +23,9 @@ void _value_print(Value value) {
         }
         printf("]");
     }
+    if (value.type == V_TARGET) {
+        printf("%s", value.data.target->name);
+    }
 }
 
 Value _value_error(char* msg) {
@@ -27,6 +34,26 @@ Value _value_error(char* msg) {
     error.data.error = msg;
 
     return error;
+}
+
+Value _value_target(Vector* args) {
+    Value res = {0};
+    res.type = V_TARGET;
+
+    Target* node = malloc(sizeof(Target));
+
+    for (size_t i = 0; i < vecsize(args); i++) {
+        Arg arg = *(Arg*)vecat(args, i);
+        char* arg_name = *(char**)vecat(arg.field, 0);
+
+        if (strcmp(arg_name, "name") == 0) {
+            node->name = strdup(arg.value.data.str);
+        }
+    }
+
+    res.data.target = node;
+
+    return res;
 }
 
 void _value_free(Value value) {
@@ -40,5 +67,9 @@ void _value_free(Value value) {
             _value_free(*val);
         }
         vecdes(value.data.list);
+    }
+    else if (value.type == V_TARGET) {
+        free(value.data.target->name);
+        free(value.data.target);
     }
 }

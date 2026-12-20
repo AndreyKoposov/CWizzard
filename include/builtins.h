@@ -11,5 +11,7 @@ typedef struct _arg {
 
 typedef Value (*builtin)(Vector* args);
 
+Value exe_helper(Vector* args);
+
 
 #endif

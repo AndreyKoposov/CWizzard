@@ -8,12 +8,14 @@
 #include "interpreter.h"
 #include "operators.h"
 #include "builtins.h"
+#include "graph.h"
 
 #define streq(str1, str2) (strcmp(str1, str2) == 0)
 
 
 Vector* scope = NULL;
 Vector* whitelist = NULL;
+Vector* graph = NULL;
 
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
@@ -67,11 +69,18 @@ Value _whitelist_call(char* name, Vector* args) {
     return _value_error("Unknown function");
 }
 
-void* interpret(ANode* head) {
+Vector* interpret(ANode* head) {
     if (!head) return NULL;
 
     scope = vector(sizeof(Var), NULL, NULL);
     whitelist = vector(sizeof(Helper), NULL, NULL);
+    graph = vector(sizeof(Target), NULL, NULL);
+
+    Helper helper = {0};
+    helper.name = "exe";
+    helper.fun = exe_helper;
+
+    vecpush(whitelist, &helper);
 
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
@@ -86,13 +95,13 @@ void* interpret(ANode* head) {
     }
     for (size_t i = 0; i < vecsize(whitelist); i++) {
         Helper helper = *(Helper*)vecat(whitelist, i);
-        free(helper.name);
+        // free(helper.name);
     }
 
     vecdes(scope);
     vecdes(whitelist);
 
-    return NULL;
+    return graph;
 }
 
 void _interpret_stmt(ANode* node) {
@@ -227,7 +236,14 @@ Value _interpret_call(ANode* call) {
     }
     
     Value res = _whitelist_call(call_name, args);
+    if (res.type == V_TARGET)
+        vecpush(graph, res.data.target);
 
+    for (size_t i = 0; i < vecsize(args); i++) {
+        Arg arg = *(Arg*)vecat(args, i);
+        vecdes(arg.field);
+        _value_free(arg.value);
+    }
     vecdes(args);
     
     return res;

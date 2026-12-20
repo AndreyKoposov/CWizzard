@@ -1,6 +1,8 @@
 #ifndef INTERPRETER_H
 #define INTERPRETER_H
 
+#include <cstructsv2/structs/vector.h>
+
 #include "ast.h"
 #include "value.h"
 #include "builtins.h"
@@ -16,7 +18,7 @@ typedef struct _helper {
     builtin fun;
 } Helper;
 
-void* interpret(ANode* head);
+Vector* interpret(ANode* head);
 
 
 #endif
