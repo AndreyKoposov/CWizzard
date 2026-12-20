@@ -8,7 +8,7 @@
 
 void test_interpreter_1(void) {
     // Arrange
-    char* str = "x = -3 + 3 + 2";
+    char* str = "x = -3 + 3 + 2\nstr = \"test_string\"\ny = x + 1\nl = [1, x, y, (3+7)]";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

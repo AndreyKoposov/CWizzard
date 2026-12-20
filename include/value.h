@@ -20,5 +20,9 @@ typedef struct _value {
     } data;
 } Value;
 
+void _value_print(Value value);
+Value _value_error(char* msg);
+void _value_free(Value value);
+
 
 #endif

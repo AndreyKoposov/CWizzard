@@ -28,16 +28,10 @@ Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
 
 
-Value _error_value(char* msg) {
-    Value error = {0};
-    error.type = V_ERROR;
-    error.data.error = msg;
-
-    return error;
-}
-
 void _scope_set(char* name, Value val) {
-    printf("%s = %d\n", name, val.data.num);
+    printf("\n%s = ", name);
+    _value_print(val);
+    printf("\n");
 
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
@@ -60,7 +54,7 @@ Value _scope_get(char* name) {
             return var.value;
     }
 
-    return _error_value("Unknown variable");
+    return _value_error("Unknown variable");
 }
 
 Value _whitelist_call(char* name, Vector* args) {
@@ -70,7 +64,7 @@ Value _whitelist_call(char* name, Vector* args) {
             return helper.fun(args);
     }
 
-    return _error_value("Unknown function");
+    return _value_error("Unknown function");
 }
 
 void* interpret(ANode* head) {
@@ -88,11 +82,7 @@ void* interpret(ANode* head) {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         free(var.name);
-
-        if (var.value.type == V_ERROR)
-            free(var.value.data.error);
-        else if (var.value.type == V_STRING)
-            free(var.value.data.str);
+        _value_free(var.value);
     }
     for (size_t i = 0; i < vecsize(whitelist); i++) {
         Helper helper = *(Helper*)vecat(whitelist, i);
@@ -162,7 +152,7 @@ Value _interpret_expr(ANode* expr) {
         break;
     }
 
-    return _error_value("Error");
+    return _value_error("Error");
 }
 
 Value _interpret_binop(ANode* binop) {
@@ -173,7 +163,7 @@ Value _interpret_binop(ANode* binop) {
     if (streq(op, "+"))
         return operator_plus(left, right);
     else
-        return _error_value("Unkown operator");
+        return _value_error("Unkown operator");
 }
 
 Value _interpret_unar(ANode* unar) {
@@ -185,7 +175,7 @@ Value _interpret_unar(ANode* unar) {
     else if (streq(op, "not"))
         return operator_not(term);
     else
-        return _error_value("Unknown operator");
+        return _value_error("Unknown operator");
 }
 
 Value _interpret_string(ANode* string) {
