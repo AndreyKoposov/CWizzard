@@ -119,13 +119,9 @@ void _interpret_assign(ANode* field, ANode* expr) {
 
 Vector* _interpret_field(ANode* field) {
     Vector* idents = vector(sizeof(char*), NULL, NULL);
-    vecpush(idents, &field->node.ident.value);
 
-    ANode* next = field->node.dot.field;
-    while (next) {
-        vecpush(idents, &next->node.dot.value->node.ident.value);
-        next = next->node.dot.field;
-    }
+    ANode* first = *(ANode**)vecat(field->node.dot.fields, 0); 
+    vecpush(idents, &first->node.ident.value);
 
     return idents;
 }

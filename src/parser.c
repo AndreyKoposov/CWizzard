@@ -315,24 +315,25 @@ ANode* _assign() {
 
 ANode* _field() {
     // ident
+    ANode* field = ast_create(N_DOT);
+
+    Vector* fields = vector(sizeof(ANode*), NULL, NULL);
     ANode* left = _ident();
+    vecpush(fields, &left);
     // .
     Token* curr = _look_n(0);
     while (curr->type == DOT) {
         _eat_curr();
 
-        ANode* field = ast_create(N_DOT);
-
-        field->row = curr->row;
-        field->col = curr->col;
-        field->node.dot.value = left;
-        field->node.dot.field = _field();
-        left = field;
+        ANode* next = _ident();
+        vecpush(fields, &next);
 
         curr = _look_n(0);
     }
 
-    return left;
+    field->node.dot.fields = fields;
+
+    return field;
 }
 
 ANode* _expr() { 

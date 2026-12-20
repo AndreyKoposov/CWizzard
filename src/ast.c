@@ -58,8 +58,10 @@ void ast_print(FILE* file, ANode* node, int offset) {
         break;
     case N_DOT:
         fprintf(file, "DOT\n");
-        ast_print(file, node->node.dot.value, 1+offset);
-        ast_print(file, node->node.dot.field, 1+offset);
+        for (size_t i = 0; i < vecsize(node->node.dot.fields); i++) {
+            ANode** field = vecat(node->node.dot.fields, i);
+            ast_print(file, *field, offset+1);
+        }
         break;
     case N_IF:
         fprintf(file, "IF\n");
@@ -168,10 +170,13 @@ void ast_destroy(ANode* head) {
             free(node);
             break;
         case N_DOT:
-            if (node->node.dot.value)
-                vecpush(stack, &node->node.dot.value);
-            if (node->node.dot.field)
-                vecpush(stack, &node->node.dot.field);
+            if (node->node.dot.fields) {
+                for (size_t i = 0; i < vecsize(node->node.dot.fields); i++) {
+                    ANode** field = vecat(node->node.dot.fields, i);
+                    vecpush(stack, field);
+                }
+                vecdes(node->node.dot.fields);
+            }
 
             free(node);
             break;

@@ -22,7 +22,7 @@ typedef struct node {
         struct { struct node* name; struct node* value; } assign;
         struct { struct node* left; char* op; struct node* right; } binop;
         struct { struct node* term; char* op; } unar;
-        struct { struct node* value; struct node* field; } dot;
+        struct { Vector* fields; } dot;
 
         struct { struct node* cond; Vector* body; Vector* else_body; } if_stmt;
         struct { struct node* ident; struct node* expr; Vector* body; } for_stmt;
