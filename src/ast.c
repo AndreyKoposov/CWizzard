@@ -5,9 +5,9 @@
 #include "ast.h"
 
 
-void _print_prefix(int offset) {
+void _print_prefix(FILE* file, int offset) {
     for (int i = 0; i < offset; i++)
-        printf("--");
+        fprintf(file, "--");
 }
 
 ANode* ast_create_error(Token* token, char* msg) {
@@ -30,87 +30,87 @@ ANode* ast_create(NodeType type) {
     return head;
 }
 
-void ast_print(ANode* node, int offset) {
-    _print_prefix(offset);
+void ast_print(FILE* file, ANode* node, int offset) {
+    _print_prefix(file, offset);
 
     switch (node->type)
     {
     case N_PROG:
-        printf("\nProgram\n");
+        fprintf(file, "\nProgram\n");
         for (size_t i = 0; i < vecsize(node->node.program.children); i++) {
             ANode* child = *(ANode**)vecat(node->node.program.children, i);
-            ast_print(child, 1+offset);
+            ast_print(file, child, 1+offset);
         }
         break;
     case N_ASSIGN:
-        printf("Assign\n");
-        ast_print(node->node.assign.name, 1+offset);
-        ast_print(node->node.assign.value, 1+offset);
+        fprintf(file, "Assign\n");
+        ast_print(file, node->node.assign.name, 1+offset);
+        ast_print(file, node->node.assign.value, 1+offset);
         break;
     case N_BINOP:
-        printf("BINOP(%s)\n", node->node.binop.op);
-        ast_print(node->node.binop.left, 1+offset);
-        ast_print(node->node.binop.right, 1+offset);
+        fprintf(file, "BINOP(%s)\n", node->node.binop.op);
+        ast_print(file, node->node.binop.left, 1+offset);
+        ast_print(file, node->node.binop.right, 1+offset);
         break;
     case N_UNAR:
-        printf("UNAR(%s)\n", node->node.unar.op);
-        ast_print(node->node.unar.term, 1+offset);
+        fprintf(file, "UNAR(%s)\n", node->node.unar.op);
+        ast_print(file, node->node.unar.term, 1+offset);
         break;
     case N_DOT:
-        printf("DOT\n");
-        ast_print(node->node.dot.value, 1+offset);
-        ast_print(node->node.dot.field, 1+offset);
+        fprintf(file, "DOT\n");
+        ast_print(file, node->node.dot.value, 1+offset);
+        ast_print(file, node->node.dot.field, 1+offset);
         break;
     case N_IF:
-        printf("IF\n");
-        ast_print(node->node.if_stmt.cond, 1+offset);
+        fprintf(file, "IF\n");
+        ast_print(file, node->node.if_stmt.cond, 1+offset);
         for (size_t i = 0; i < vecsize(node->node.if_stmt.body); i++) {
             ANode** stmt = vecat(node->node.if_stmt.body, i);
-            ast_print(*stmt, 1+offset);
+            ast_print(file, *stmt, 1+offset);
         }
         for (size_t i = 0; i < vecsize(node->node.if_stmt.else_body); i++) {
             ANode** stmt = vecat(node->node.if_stmt.else_body, i);
-            ast_print(*stmt, 1+offset);
+            ast_print(file, *stmt, 1+offset);
         }
         break;
     case N_CALL:
-        printf("CALL\n");
-        ast_print(node->node.call.ident, 1+offset);
+        fprintf(file, "CALL\n");
+        ast_print(file, node->node.call.ident, 1+offset);
         for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
             ANode** stmt = vecat(node->node.call.args, i);
-            ast_print(*stmt, offset+1);
+            ast_print(file, *stmt, offset+1);
         }
         break;
     case N_LIST:
-        printf("LIST\n");
+        fprintf(file, "LIST\n");
         for (size_t i = 0; i < vecsize(node->node.list.elements); i++) {
             ANode** stmt = vecat(node->node.list.elements, i);
-            ast_print(*stmt, 1+offset);
+            ast_print(file, *stmt, 1+offset);
         }
         break;
     case N_FOR:
-        printf("FOR\n");
-        ast_print(node->node.for_stmt.ident, 1+offset);
-        ast_print(node->node.for_stmt.expr, 1+offset);
+        fprintf(file, "FOR\n");
+        ast_print(file, node->node.for_stmt.ident, 1+offset);
+        ast_print(file, node->node.for_stmt.expr, 1+offset);
         for (size_t i = 0; i < vecsize(node->node.for_stmt.body); i++) {
             ANode** stmt = vecat(node->node.for_stmt.body, i);
-            ast_print(*stmt, 1+offset);
+            ast_print(file, *stmt, 1+offset);
         }
         break;
     case N_IDE:
-        printf("%s\n", node->node.ident.value);
+        fprintf(file, "%s\n", node->node.ident.value);
         break;
     case N_NUM:
-        printf("%d\n", node->node.number.value);
+        fprintf(file, "%d\n", node->node.number.value);
         break;
     case N_STR:
-        printf("%s\n", node->node.string.value);
+        fprintf(file, "%s\n", node->node.string.value);
         break;
     case N_ERROR:
-        printf("%s\n", node->node.error.msg);
+        fprintf(file, "%s\n", node->node.error.msg);
         break;
     case N_PASS:
-        printf("pass\n");
+        fprintf(file, "pass\n");
         break;
     
     default:

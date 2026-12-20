@@ -5,8 +5,10 @@
 
 
 Value operator_plus(Value left, Value right) {
+    Value null = {0};
+
     if (left.type != right.type) 
-        return left;
+        return null;
 
     Value res = {0};
     res.type = left.type;
@@ -25,7 +27,7 @@ Value operator_plus(Value left, Value right) {
         res.data.str = str;
     }
     else
-        return res;
+        return null;
 
     return res;
 }

@@ -1,3 +1,6 @@
+#include <fcntl.h>
+#include <unistd.h>
+
 #include <CUnit/Basic.h>
 
 #include "test_lexer.h"
@@ -14,6 +17,9 @@ int main() {
     CU_pSuite lexerS = NULL;
     CU_pSuite parserS = NULL;
     CU_pSuite interpreterS = NULL;
+
+    int parser_file = open("parser.txt", O_CREAT | O_TRUNC);
+    close(parser_file);
 
     if (CUE_SUCCESS != CU_initialize_registry()) return CU_get_error();
 
