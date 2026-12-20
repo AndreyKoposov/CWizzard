@@ -2,6 +2,7 @@
 
 #include "test_lexer.h"
 #include "test_parser.h"
+#include "test_interpreter.h"
 
 
 CU_ErrorCode cleanup() {
@@ -12,6 +13,7 @@ CU_ErrorCode cleanup() {
 int main() {
     CU_pSuite lexerS = NULL;
     CU_pSuite parserS = NULL;
+    CU_pSuite interpreterS = NULL;
 
     if (CUE_SUCCESS != CU_initialize_registry()) return CU_get_error();
 
@@ -19,6 +21,8 @@ int main() {
     if (lexerS == NULL) cleanup();
     parserS = CU_add_suite("Parser", NULL, NULL);
     if (parserS == NULL) cleanup();
+    interpreterS = CU_add_suite("Interpreter", NULL, NULL);
+    if (interpreterS == NULL) cleanup();
 
     if (!CU_add_test(lexerS, "#1", test_1)) cleanup();
     if (!CU_add_test(lexerS, "#2", test_2)) cleanup();
@@ -76,6 +80,8 @@ int main() {
     if (!CU_add_test(parserS, "#25", test_parser_25)) cleanup();
     if (!CU_add_test(parserS, "#26", test_parser_26)) cleanup();
     if (!CU_add_test(parserS, "#27", test_parser_27)) cleanup();
+
+    if (!CU_add_test(interpreterS, "#1", test_interpreter_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

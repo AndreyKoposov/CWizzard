@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <string.h>
+#include <stdio.h>
 
 #include <cstructsv2/structs/vector.h>
 
@@ -14,12 +15,62 @@
 Vector* scope = NULL;
 Vector* whitelist = NULL;
 
+void _interpret_stmt(ANode* node);
+void _interpret_assign(ANode* field, ANode* expr);
+Vector* _interpret_field(ANode* field);
+Value _interpret_expr(ANode* expr);
+Value _interpret_binop(ANode* binop);
+Value _interpret_unar(ANode* unar);
+Value _interpret_string(ANode* string);
+Value _interpret_number(ANode* number);
+Value _interpret_ident(ANode* ident);
+Value _interpret_list(ANode* list);
+Value _interpret_call(ANode* call);
+
+
 Value _error_value(char* msg) {
     Value error = {0};
     error.type = V_ERROR;
     error.data.error = msg;
 
     return error;
+}
+
+void _scope_set(char* name, Value val) {
+    printf("%s = %d\n", name, val.data.num);
+
+    for (size_t i = 0; i < vecsize(scope); i++) {
+        Var var = *(Var*)vecat(scope, i);
+        if (streq(var.name, name)) {
+            var.value = val;
+            return;
+        }
+    }
+
+    Var var = {0};
+    var.name = strdup(name);
+    var.value = val;
+    vecpush(scope, &var);
+}
+
+Value _scope_get(char* name) {
+    for (size_t i = 0; i < vecsize(scope); i++) {
+        Var var = *(Var*)vecat(scope, i);
+        if (streq(var.name, name))
+            return var.value;
+    }
+
+    return _error_value("Unknown variable");
+}
+
+Value _whitelist_call(char* name, Vector* args) {
+    for (size_t i = 0; i < vecsize(whitelist); i++) {
+        Helper helper = *(Helper*)vecat(whitelist, i);
+        if (streq(helper.name, name))
+            return helper.fun(args);
+    }
+
+    return _error_value("Unknown function");
 }
 
 void* interpret(ANode* head) {
@@ -31,6 +82,21 @@ void* interpret(ANode* head) {
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
         _interpret_stmt(node);
+    }
+
+    // free
+    for (size_t i = 0; i < vecsize(scope); i++) {
+        Var var = *(Var*)vecat(scope, i);
+        free(var.name);
+
+        if (var.value.type == V_ERROR)
+            free(var.value.data.error);
+        else if (var.value.type == V_STRING)
+            free(var.value.data.str);
+    }
+    for (size_t i = 0; i < vecsize(whitelist); i++) {
+        Helper helper = *(Helper*)vecat(whitelist, i);
+        free(helper.name);
     }
 
     vecdes(scope);
@@ -55,22 +121,19 @@ void _interpret_assign(ANode* field, ANode* expr) {
     Vector* idents = _interpret_field(field);
     Value value = _interpret_expr(expr);
 
-    Var var = {0};
-    var.name = *(char**)vecat(idents, 0);
-    var.value = value;
-
-    vecpush(scope, &var);
+    char* name = *(char**)vecat(idents, 0);
+    _scope_set(name, value);
 
     vecdes(idents);
 }
 
 Vector* _interpret_field(ANode* field) {
     Vector* idents = vector(sizeof(char*), NULL, NULL);
-    vecpush(idents, &field->node.dot.value->node.string.value);
+    vecpush(idents, &field->node.ident.value);
 
     ANode* next = field->node.dot.field;
     while (next) {
-        vecpush(idents, &next->node.dot.value->node.string.value);
+        vecpush(idents, &next->node.dot.value->node.ident.value);
         next = next->node.dot.field;
     }
 
@@ -98,6 +161,8 @@ Value _interpret_expr(ANode* expr) {
     default:
         break;
     }
+
+    return _error_value("Error");
 }
 
 Value _interpret_binop(ANode* binop) {
@@ -141,9 +206,7 @@ Value _interpret_number(ANode* number) {
 
 Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
-    Value value = {0};
-    // TODO: scope_get()
-    return value;
+    return _scope_get(var_name);
 }
 
 Value _interpret_list(ANode* list) {
@@ -165,9 +228,6 @@ Value _interpret_list(ANode* list) {
 Value _interpret_call(ANode* call) {
     char* call_name = call->node.call.ident->node.ident.value;
 
-    builtin fun = NULL;
-    // TODO: whitelist_get()
-
     Vector* args = vector(sizeof(Arg), NULL, NULL);
 
     for (size_t i = 0; i < vecsize(call->node.call.args); i++) {
@@ -180,5 +240,9 @@ Value _interpret_call(ANode* call) {
         vecpush(args, &new_arg);
     }
     
-    return fun(args);
+    Value res = _whitelist_call(call_name, args);
+
+    vecdes(args);
+    
+    return res;
 }

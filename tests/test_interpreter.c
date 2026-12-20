@@ -1,0 +1,24 @@
+#include <CUnit/Basic.h>
+#include "cstructsv2/structs/vector.h"
+
+#include "parser.h"
+#include "lexer.h"
+#include "interpreter.h"
+
+
+void test_interpreter_1(void) {
+    // Arrange
+    char* str = "x = 3";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+
+    // Act
+    interpret(ast);
+
+    // Assert
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
