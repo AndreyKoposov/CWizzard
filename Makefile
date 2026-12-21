@@ -10,7 +10,7 @@ BUILD   := build
 APP  	:= cwizzard
 
 APP_MAIN   := $(SRC)/main.c
-COMMON_SRC := $(filter-out $(APP_MAIN), $(wildcard $(SRC)/*.c))
+COMMON_SRC := $(filter-out $(APP_MAIN), $(wildcard $(SRC)/**/*.c))
 
 
 .PHONY: app test clean run run_tests

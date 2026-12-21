@@ -20,7 +20,8 @@ void _value_print(Value value) {
         for (size_t i = 0; i < vecsize(value.data.list); i++) {
             Value* val = vecat(value.data.list, i);
             _value_print(*val);
-            printf(", ");
+            if (i != vecsize(value.data.list)-1)
+                printf(", ");
         }
         printf("]");
     }
