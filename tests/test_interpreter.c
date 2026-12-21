@@ -6,11 +6,13 @@
 #include "interpreter.h"
 
 
+// Basic
 void test_interpreter_1(void) {
     // Arrange
     char* str = "x = -3 + 3 + 2\nstr = \"test_string\"\ny = x + 1\n"
                 "l = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"appname\")"
-                "app.name = \"anothername\"";
+                "app.name = \"anothername\"\nz = 3 / 3 - 7 * 8\nconcat = \"str1\" + \"str2\""
+                "dir = \"dir1\" / \"dir2\"\nbool1 = not 1\nbool1 = x == 2";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

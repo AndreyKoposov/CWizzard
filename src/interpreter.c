@@ -31,7 +31,7 @@ Value _interpret_call(ANode* call);
 
 void _scope_set(Vector* fields, Value val) {
     // extract first field
-    ANode* node = *(char**)vecat(fields, 0);
+    ANode* node = *(ANode**)vecat(fields, 0);
     char* name = node->node.ident.value;
     // debug
     printf("\n%s = ", name);
@@ -153,6 +153,39 @@ Value _interpret_binop(ANode* binop) {
 
     if (streq(op, "+"))
         return operator_plus(left, right);
+    else if (streq(op, "-")) {
+        return operator_minus(left, right);
+    }
+    else if (streq(op, "*")) {
+        return operator_mul(left, right);
+    }
+    else if (streq(op, "/")) {
+        return operator_divide(left, right);
+    }
+    else if (streq(op, "==")) {
+        return operator_eq(left, right);
+    }
+    else if (streq(op, "<")) {
+        return operator_les(left, right);
+    }
+    else if (streq(op, ">")) {
+        return operator_gre(left, right);
+    }
+    else if (streq(op, "<=")) {
+        return operator_le(left, right);
+    }
+    else if (streq(op, ">=")) {
+        return operator_ge(left, right);
+    }
+    else if (streq(op, "!=")) {
+        return operator_neq(left, right);
+    }
+    else if (streq(op, "and")) {
+        return operator_and(left, right);
+    }
+    else if (streq(op, "or")) {
+        return operator_or(left, right);
+    }
     else
         return _value_create_error("Unkown operator");
 }
