@@ -220,7 +220,9 @@ Value _interpret_number(ANode* number) {
 
 Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
-    return _scope_get(var_name);
+    Value res = _scope_get(var_name);
+
+    return _value_deepcopy(res);
 }
 
 Value _interpret_list(ANode* list) {

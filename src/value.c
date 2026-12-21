@@ -80,3 +80,13 @@ void _value_free(Value value) {
     else
         return;
 }
+
+Value _value_deepcopy(Value value) {
+    if (value.type == V_STRING)
+        value.data.str = strdup(value.data.str);
+    else if (value.type == V_LIST) {
+        // TODO
+    }
+
+    return value;
+}

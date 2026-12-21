@@ -27,6 +27,7 @@ Value _value_create_error(char* msg);
 Value _value_create_target(Vector* args);
 void _value_set_target(Target* target, Vector* fields, Value val);
 void _value_free(Value value);
+Value _value_deepcopy(Value value);
 
 
 #endif
