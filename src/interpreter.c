@@ -19,6 +19,7 @@ Vector* graph = NULL;
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
 void _interpret_if(Vector* yes, Vector* no, ANode* expr);
+void _interpret_for(ANode* ident, ANode* expr, Vector* body);
 Value _interpret_expr(ANode* expr);
 Value _interpret_binop(ANode* binop);
 Value _interpret_unar(ANode* unar);
@@ -39,13 +40,13 @@ void _scope_set(Vector* fields, Value val) {
     printf("\n");
     // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
-        Var var = *(Var*)vecat(scope, i);
-        if (streq(var.name, name)) {
-            if (var.value.type == V_TARGET) {
-                _value_set_target(var.value.data.target, fields, val);
+        Var* var = (Var*)vecat(scope, i);
+        if (streq(var->name, name)) {
+            if (var->value.type == V_TARGET) {
+                _value_set_target(var->value.data.target, fields, val);
             }
             else
-                var.value = val;
+                var->value = val;
             return;
         }
     }
@@ -108,6 +109,7 @@ void _interpret_stmt(ANode* node) {
         _interpret_if(node->node.if_stmt.body, node->node.if_stmt.else_body, node->node.if_stmt.cond);
         break;
     case N_FOR:
+        _interpret_for(node->node.for_stmt.ident, node->node.for_stmt.expr, node->node.for_stmt.body);
         break;
     
     default:
@@ -137,6 +139,41 @@ void _interpret_if(Vector* yes, Vector* no, ANode* expr) {
             _interpret_stmt(node);
         }
     }
+}
+
+void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
+    Value target = _interpret_expr(expr);
+
+    Vector* fields = vector(sizeof(ANode*), NULL ,NULL);
+    vecpush(fields, &ident);
+
+    Value i = {0};
+    switch (target.type)
+    {
+    case V_NUMBER:
+        i.type = V_NUMBER;
+        i.data.num = 0;
+
+        while (i.data.num < target.data.num) {
+            _scope_set(fields, i);
+            for (size_t s = 0; s < vecsize(body); s++) {
+                ANode* node = *(ANode**)vecat(body, s);
+                _interpret_stmt(node);
+            }
+            i.data.num++;
+        }
+        break;
+    case V_STRING:
+        // TODO
+        break;
+    case V_LIST:
+        break;
+    
+    default:
+        break;
+    }
+
+    vecdes(fields);
 }
 
 Value _interpret_expr(ANode* expr) {

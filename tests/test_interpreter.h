@@ -1,2 +1,3 @@
 void test_interpreter_1(void);
 void test_interpreter_2(void);
+void test_interpreter_3(void);
