@@ -8,7 +8,9 @@
 
 void test_interpreter_1(void) {
     // Arrange
-    char* str = "x = -3 + 3 + 2\nstr = \"test_string\"\ny = x + 1\nl = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"new_app\")";
+    char* str = "x = -3 + 3 + 2\nstr = \"test_string\"\ny = x + 1\n"
+                "l = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"appname\")"
+                "app.name = \"anothername\"";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
@@ -19,6 +21,11 @@ void test_interpreter_1(void) {
     // Assert
 
     // Clean up
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* t = *(Target**)vecat(graph, i);
+        free(t->name);
+        free(t);
+    }
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);

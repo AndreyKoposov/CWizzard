@@ -14,7 +14,6 @@
 
 
 Vector* scope = NULL;
-Vector* whitelist = NULL;
 Vector* graph = NULL;
 
 void _interpret_stmt(ANode* node);
@@ -30,23 +29,35 @@ Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
 
 
-void _scope_set(char* name, Value val) {
+void _scope_set(Vector* fields, Value val) {
+    // extract first field
+    ANode* node = *(char**)vecat(fields, 0);
+    char* name = node->node.ident.value;
+    // debug
     printf("\n%s = ", name);
     _value_print(val);
     printf("\n");
-
+    // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         if (streq(var.name, name)) {
-            var.value = val;
+            if (var.value.type == V_TARGET) {
+                _value_set_target(var.value.data.target, fields, val);
+            }
+            else
+                var.value = val;
             return;
         }
     }
-
+    // else, create var
     Var var = {0};
     var.name = strdup(name);
     var.value = val;
     vecpush(scope, &var);
+    // Add node to graph
+    if (val.type == V_TARGET) {
+        vecpush(graph, &val.data.target);
+    }
 }
 
 Value _scope_get(char* name) {
@@ -56,50 +67,33 @@ Value _scope_get(char* name) {
             return var.value;
     }
 
-    return _value_error("Unknown variable");
+    return _value_create_error("Unknown variable");
 }
 
-Value _whitelist_call(char* name, Vector* args) {
-    for (size_t i = 0; i < vecsize(whitelist); i++) {
-        Helper helper = *(Helper*)vecat(whitelist, i);
-        if (streq(helper.name, name))
-            return helper.fun(args);
-    }
-
-    return _value_error("Unknown function");
-}
-
-Vector* interpret(ANode* head) {
-    if (!head) return NULL;
-
-    scope = vector(sizeof(Var), NULL, NULL);
-    whitelist = vector(sizeof(Helper), NULL, NULL);
-    graph = vector(sizeof(Target), NULL, NULL);
-
-    Helper helper = {0};
-    helper.name = "exe";
-    helper.fun = exe_helper;
-
-    vecpush(whitelist, &helper);
-
-    for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
-        ANode* node = *(ANode**)vecat(head->node.program.children, i);
-        _interpret_stmt(node);
-    }
-
-    // free
+void _free_scope() {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         free(var.name);
         _value_free(var.value);
     }
-    for (size_t i = 0; i < vecsize(whitelist); i++) {
-        Helper helper = *(Helper*)vecat(whitelist, i);
-        // free(helper.name);
-    }
-
     vecdes(scope);
-    vecdes(whitelist);
+}
+
+Vector* interpret(ANode* head) {
+    if (!head) return NULL;
+    // Helpers init
+    init_helpers();
+    // Context
+    scope = vector(sizeof(Var), NULL, NULL);
+    graph = vector(sizeof(Target), NULL, NULL);
+    // Interpretation
+    for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
+        ANode* node = *(ANode**)vecat(head->node.program.children, i);
+        _interpret_stmt(node);
+    }
+    // free
+    _free_scope();
+    destroy_helpers();
 
     return graph;
 }
@@ -110,6 +104,10 @@ void _interpret_stmt(ANode* node) {
     case N_ASSIGN:
         _interpret_assign(node->node.assign.name, node->node.assign.value);
         break;
+    case N_IF:
+        break;
+    case N_FOR:
+        break;
     
     default:
         break;
@@ -117,22 +115,10 @@ void _interpret_stmt(ANode* node) {
 }
 
 void _interpret_assign(ANode* field, ANode* expr) {
-    Vector* idents = _interpret_field(field);
+    Vector* idents = field->node.dot.fields;
     Value value = _interpret_expr(expr);
 
-    char* name = *(char**)vecat(idents, 0);
-    _scope_set(name, value);
-
-    vecdes(idents);
-}
-
-Vector* _interpret_field(ANode* field) {
-    Vector* idents = vector(sizeof(char*), NULL, NULL);
-
-    ANode* first = *(ANode**)vecat(field->node.dot.fields, 0); 
-    vecpush(idents, &first->node.ident.value);
-
-    return idents;
+    _scope_set(idents, value);
 }
 
 Value _interpret_expr(ANode* expr) {
@@ -157,7 +143,7 @@ Value _interpret_expr(ANode* expr) {
         break;
     }
 
-    return _value_error("Error");
+    return _value_create_error("Error");
 }
 
 Value _interpret_binop(ANode* binop) {
@@ -168,7 +154,7 @@ Value _interpret_binop(ANode* binop) {
     if (streq(op, "+"))
         return operator_plus(left, right);
     else
-        return _value_error("Unkown operator");
+        return _value_create_error("Unkown operator");
 }
 
 Value _interpret_unar(ANode* unar) {
@@ -180,7 +166,7 @@ Value _interpret_unar(ANode* unar) {
     else if (streq(op, "not"))
         return operator_not(term);
     else
-        return _value_error("Unknown operator");
+        return _value_create_error("Unknown operator");
 }
 
 Value _interpret_string(ANode* string) {
@@ -220,31 +206,28 @@ Value _interpret_list(ANode* list) {
     return val;
 }
 
-Value _interpret_call(ANode* call) {
-    char* call_name = call->node.call.ident->node.ident.value;
+Value _interpret_call(ANode* node) {
+    char* call_name = node->node.call.ident->node.ident.value;
 
-    Vector* args = vector(sizeof(Arg), NULL, NULL);
+    Vector* call_args = vector(sizeof(Arg), NULL, NULL);
 
-    for (size_t i = 0; i < vecsize(call->node.call.args); i++) {
-        ANode* arg = *(ANode**)vecat(call->node.call.args, i);
+    for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
+        ANode* assign = *(ANode**)vecat(node->node.call.args, i);
 
-        Arg new_arg = {0};
-        new_arg.field = _interpret_field(arg->node.assign.name);
-        new_arg.value = _interpret_expr(arg->node.assign.value);
-
-        vecpush(args, &new_arg);
+        Arg call_arg = {0};
+        call_arg.field = assign->node.assign.name->node.dot.fields;
+        call_arg.value = _interpret_expr(assign->node.assign.value);
+        vecpush(call_args, &call_arg);
     }
-    
-    Value res = _whitelist_call(call_name, args);
-    if (res.type == V_TARGET)
-        vecpush(graph, res.data.target);
 
-    for (size_t i = 0; i < vecsize(args); i++) {
-        Arg arg = *(Arg*)vecat(args, i);
-        vecdes(arg.field);
+    Value res = call_helper(call_name, call_args);
+
+    // free
+    for (size_t i = 0; i < vecsize(call_args); i++) {    
+        Arg arg = *(Arg*)vecat(call_args, i);
         _value_free(arg.value);
     }
-    vecdes(args);
-    
+    vecdes(call_args);
+
     return res;
 }

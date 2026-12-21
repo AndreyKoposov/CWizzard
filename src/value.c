@@ -5,6 +5,7 @@
 
 #include "value.h"
 #include "builtins.h"
+#include "ast.h"
 
 
 void _value_print(Value value) {
@@ -28,7 +29,7 @@ void _value_print(Value value) {
     }
 }
 
-Value _value_error(char* msg) {
+Value _value_create_error(char* msg) {
     Value error = {0};
     error.type = V_ERROR;
     error.data.error = msg;
@@ -36,7 +37,7 @@ Value _value_error(char* msg) {
     return error;
 }
 
-Value _value_target(Vector* args) {
+Value _value_create_target(Vector* args) {
     Value res = {0};
     res.type = V_TARGET;
 
@@ -44,9 +45,9 @@ Value _value_target(Vector* args) {
 
     for (size_t i = 0; i < vecsize(args); i++) {
         Arg arg = *(Arg*)vecat(args, i);
-        char* arg_name = *(char**)vecat(arg.field, 0);
+        ANode* arg_name = *(ANode**)vecat(arg.field, 0);
 
-        if (strcmp(arg_name, "name") == 0) {
+        if (strcmp(arg_name->node.ident.value, "name") == 0) {
             node->name = strdup(arg.value.data.str);
         }
     }
@@ -56,10 +57,18 @@ Value _value_target(Vector* args) {
     return res;
 }
 
+void _value_set_target(Target* target, Vector* fields, Value val) {
+    ANode* name_node = *(ANode**)vecat(fields, 1);
+    char* name = name_node->node.ident.value;
+
+    if (strcmp(name, "name") == 0) {
+        free(target->name);
+        target->name = val.data.str;
+    }
+}
+
 void _value_free(Value value) {
-    if (value.type == V_ERROR)
-        free(value.data.error);
-    else if (value.type == V_STRING)
+    if (value.type == V_STRING)
         free(value.data.str);
     else if (value.type == V_LIST) {
         for (size_t i = 0; i < vecsize(value.data.list); i++) {
@@ -68,8 +77,6 @@ void _value_free(Value value) {
         }
         vecdes(value.data.list);
     }
-    else if (value.type == V_TARGET) {
-        free(value.data.target->name);
-        free(value.data.target);
-    }
+    else
+        return;
 }
