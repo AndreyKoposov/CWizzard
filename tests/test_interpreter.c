@@ -13,7 +13,30 @@ void test_interpreter_1(void) {
                 "l = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"appname\")"
                 "app.name = \"anothername\"\nz = 3 / 3 - 7 * 8\nconcat = \"str1\" + \"str2\""
                 "dir = \"dir1\" / \"dir2\"\nbool1 = not 1\nbool1 = x == 2\ncmp = \"1.0.17\" < \"1.2.1\"\n"
-                "apps = [app]\napp.name = \"newname\"\napp.name = str";
+                "apps = [app]\napp.name = \"newname\"\napp.name = str\nvar = true and 2";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+
+    // Act
+    Vector* graph = interpret(ast);
+
+    // Assert
+
+    // Clean up
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* t = *(Target**)vecat(graph, i);
+        free(t->name);
+        free(t);
+    }
+    vecdes(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+// if
+void test_interpreter_2(void) {
+    // Arrange
+    char* str = "a = 2\nb = 3\nif a > b:\n\tapp = exe(name=\"newapp\")\nelse:\n\tapp = exe(name=\"another name\")\n";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

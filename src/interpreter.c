@@ -18,7 +18,7 @@ Vector* graph = NULL;
 
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
-Vector* _interpret_field(ANode* field);
+void _interpret_if(Vector* yes, Vector* no, ANode* expr);
 Value _interpret_expr(ANode* expr);
 Value _interpret_binop(ANode* binop);
 Value _interpret_unar(ANode* unar);
@@ -105,6 +105,7 @@ void _interpret_stmt(ANode* node) {
         _interpret_assign(node->node.assign.name, node->node.assign.value);
         break;
     case N_IF:
+        _interpret_if(node->node.if_stmt.body, node->node.if_stmt.else_body, node->node.if_stmt.cond);
         break;
     case N_FOR:
         break;
@@ -119,6 +120,23 @@ void _interpret_assign(ANode* field, ANode* expr) {
     Value value = _interpret_expr(expr);
 
     _scope_set(idents, value);
+}
+
+void _interpret_if(Vector* yes, Vector* no, ANode* expr) {
+    Value value = _interpret_expr(expr);
+
+    if (value.data.num > 0) {
+        for (size_t i = 0; i < vecsize(yes); i++) {
+            ANode* node = *(ANode**)vecat(yes, i);
+            _interpret_stmt(node);
+        }
+    }
+    else {
+        for (size_t i = 0; i < vecsize(no); i++) {
+            ANode* node = *(ANode**)vecat(no, i);
+            _interpret_stmt(node);
+        }
+    }
 }
 
 Value _interpret_expr(ANode* expr) {
@@ -149,6 +167,29 @@ Value _interpret_expr(ANode* expr) {
 Value _interpret_binop(ANode* binop) {
     char* op = binop->node.binop.op;
     Value left = _interpret_expr(binop->node.binop.left);
+    // and 
+    if (streq(op, "and")) {
+        if (left.data.num == 0) {
+            Value and_val = {0};
+            and_val.type = V_NUMBER;
+            and_val.data.num = 0;
+            return and_val;
+        }
+        else
+            return operator_and(left, _interpret_expr(binop->node.binop.right));
+    }
+    // or
+    if (streq(op, "or")) {
+        if (left.data.num == 1) {
+            Value or_val = {0};
+            or_val.type = V_NUMBER;
+            or_val.data.num = 1;
+            return or_val;
+        }
+        else
+            return operator_or(left, _interpret_expr(binop->node.binop.right));
+    }
+    // other operators
     Value right = _interpret_expr(binop->node.binop.right);
 
     if (streq(op, "+"))
@@ -179,12 +220,6 @@ Value _interpret_binop(ANode* binop) {
     }
     else if (streq(op, "!=")) {
         return operator_neq(left, right);
-    }
-    else if (streq(op, "and")) {
-        return operator_and(left, right);
-    }
-    else if (streq(op, "or")) {
-        return operator_or(left, right);
     }
     else
         return _value_create_error("Unkown operator");
