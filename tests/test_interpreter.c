@@ -56,10 +56,10 @@ void test_interpreter_2(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
-// for
+// for + list sum
 void test_interpreter_3(void) {
     // Arrange
-    char* str = "for i in 5:\n\tb = i";
+    char* str = "sum = [1,2,[8,9]] + [4,5,[7]]\nfor i in 5:\n\tb = i";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

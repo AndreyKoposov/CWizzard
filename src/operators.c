@@ -29,6 +29,24 @@ Value operator_plus(Value left, Value right) {
 
         res.data.str = str;
     }
+    else if (left.type == V_LIST) {
+        Vector* sum = vector(sizeof(Value), NULL, NULL);
+
+        for (size_t i = 0; i < vecsize(left.data.list); i++) {
+            Value val = *(Value*)vecat(left.data.list, i);
+            vecpush(sum, &val);
+        }
+
+        for (size_t i = 0; i < vecsize(right.data.list); i++) {
+            Value val = *(Value*)vecat(right.data.list, i);
+            vecpush(sum, &val);
+        }
+
+        vecdes(left.data.list);
+        vecdes(right.data.list);
+
+        res.data.list = sum;
+    }
     else
         return null;
 
