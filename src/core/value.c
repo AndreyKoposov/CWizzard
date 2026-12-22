@@ -85,6 +85,21 @@ void _value_free(Value value) {
 Value _value_deepcopy(Value value) {
     if (value.type == V_STRING)
         value.data.str = strdup(value.data.str);
+    else if (value.type == V_LIST) {
+        Vector* new_list = vector(sizeof(Value), NULL, NULL);
+
+        for (size_t i = 0; i < vecsize(value.data.list); i++) {
+            Value val = *(Value*)vecat(value.data.list, i);
+            val = _value_deepcopy(val);
+            vecpush(new_list, &val);
+        }
+
+        Value copy = {0};
+        copy.type = V_LIST;
+        copy.data.list = new_list;
+
+        return copy;
+    }
 
     return value;
 }
