@@ -170,12 +170,20 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
         // TODO
         break;
     case V_LIST:
+        for (size_t el = 0; el < vecsize(target.data.list); el++) {
+            i = *(Value*)vecat(target.data.list, el);
+            _scope_set(fields, _value_deepcopy(i));
+            for (size_t s = 0; s < vecsize(body); s++) {
+                ANode* node = *(ANode**)vecat(body, s);
+                _interpret_stmt(node);
+            }
+        }
         break;
     
     default:
         break;
     }
-
+    _value_free(target);
     vecdes(fields);
 }
 

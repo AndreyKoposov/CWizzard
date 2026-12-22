@@ -84,7 +84,8 @@ void test_interpreter_3(void) {
 // deep copies
 void test_interpreter_4(void) {
     // Arrange
-    char* str = "list1 = [1,2,3]\nlist2 = list1\nlist2 = list2 + [4,5,6]\nlist3 = list1\n";
+    char* str = "list1 = [1,2,3]\nlist2 = list1\nlist2 = list2 + [4,5,6]\nlist3 = list1\n"
+                "list4 = [9, 0, 10, list1, \"element\"]\nfor el in list4:\n\tb = el";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
