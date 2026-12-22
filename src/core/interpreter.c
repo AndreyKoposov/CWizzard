@@ -140,11 +140,11 @@ void _interpret_stmt(ANode* node) {
 
 void _interpret_assign(ANode* field, ANode* expr) {
     if (field->type == N_ERROR) {
-        printer_error(field->node.error.msg, field->col, field->row);
+        printer_error(field->node.error.msg, field->row, field->col);
         return;
     }
     if (expr->type == N_ERROR) {
-        printer_error(expr->node.error.msg, expr->col, expr->row);
+        printer_error(expr->node.error.msg, expr->row, expr->col);
         return;
     }
 

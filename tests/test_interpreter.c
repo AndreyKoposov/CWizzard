@@ -108,9 +108,10 @@ void test_interpreter_4(void) {
 // errors
 void test_interpreter_5(void) {
     // Arrange
-    char* str = "x = 3\nx = 3 + + 5\n";
+    char* str = "x = 3\nx = 37 and r";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
-    lexer_parse(str, tokens);
+    int status = lexer_parse(str, tokens);
+    if (status != 0) CU_FAIL_FATAL();
     ANode* ast = parser_parse(tokens);
 
     // Act
