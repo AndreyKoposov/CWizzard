@@ -3,12 +3,13 @@
 
 #include "lexer.h"
 #include "tokens.h"
+#include "printer.h"
 
 #define TAB_SPACES 4
 
 
 void _add_token(Vector* tokens, TokenType type, Vector* value, size_t row, size_t col) {
-    Token token = {type, value, row, col+1};
+    Token token = {type, value, row, col};
     vecpush(tokens, &token);
 }
 
@@ -56,7 +57,6 @@ void lexer_destroy_tokens(Vector* tokens) {
     vecdes(tokens);
 }
 
-// returns: 0 on success, -1 on error, n > 0 on unexpected token, where n is line number
 int lexer_parse(char* str, Vector* tokens) {
     if (!tokens || !str) return -1;
 
@@ -101,10 +101,10 @@ int lexer_parse(char* str, Vector* tokens) {
             // Если больше - добавляем TABы, если меньше - убираем TABы, если столько же - оставляем как есть
             // TABS
             for (int j = 0; j < diff; j++)
-                _add_token(tokens, TAB, NULL, row, 0);
+                _add_token(tokens, TAB, NULL, row, 1);
             // UNTABS (Если diff положительный, то для -diff j всегда будет больше)
             for (int j = 0; j < -diff; j++)
-                _add_token(tokens, UNTAB, NULL, row, 0);
+                _add_token(tokens, UNTAB, NULL, row, 1);
             // Увеличиваем/уменьшаем число табуляций в коде
             tabs_global += diff;
             i--;
@@ -167,7 +167,7 @@ int lexer_parse(char* str, Vector* tokens) {
         // EOL
         else if (c == '\n') {
             if (!in_brackets)
-                _add_token(tokens, EOL, NULL, row, token_start-offset);
+                _add_token(tokens, EOL, NULL, row, token_start-offset+1);
             row++;
             begin = true;
             offset = i+1;
@@ -215,20 +215,21 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // Unexpected token
         else {
-            return row;
+            printer_error("Unexpected token", row, token_start-offset+1);
+            return -1;
         }
 
         // Добавляем токен
-        _add_token(tokens, type, value, row, token_start-offset);
+        _add_token(tokens, type, value, row, token_start-offset+1);
         begin = false;
     }
 
     // Если остались незакрытые TAB-ы, то проставляем нужное количество UNTAB
     for (int j = 0; j < tabs_global; j++)
-        _add_token(tokens, UNTAB, NULL, row, 0);
+        _add_token(tokens, UNTAB, NULL, row, 1);
 
     // Добавляем конец ввода
-    _add_token(tokens, EOI, NULL, row, 0);
+    _add_token(tokens, EOI, NULL, row, 1);
 
     return 0;
 }

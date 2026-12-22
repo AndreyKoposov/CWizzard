@@ -307,7 +307,7 @@ void test_6(void) {
 
     // Assert
     CU_ASSERT_EQUAL(vecsize(tokens), 4);
-    CU_ASSERT_EQUAL(status, 2);
+    CU_ASSERT_EQUAL(status, -1);
 
     Token token1 = *(Token*)vecat(tokens, 0);
     CU_ASSERT_EQUAL(token1.type, IDENT);
@@ -927,7 +927,7 @@ void test_25(void) {
     int status;
     Vector* tokens = lex("app = 1\nlib @ 2", &status);
 
-    CU_ASSERT_EQUAL(status, 2);
+    CU_ASSERT_EQUAL(status, -1);
     // До @ успели добавить: IDENT, ASSIGN, NUMBER, EOL, IDENT
     CU_ASSERT_EQUAL(vecsize(tokens), 5);
     assert_token(tokens, 0, IDENT,  "app");
