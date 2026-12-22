@@ -59,7 +59,9 @@ void test_interpreter_2(void) {
 // for + list sum
 void test_interpreter_3(void) {
     // Arrange
-    char* str = "sum = [1,2,[8,9]] + [4,5,[7]]\nfor i in 5:\n\tb = i";
+    char* str = "list1 = [1,2]\nlist1 = [3,4]\nstr1 = \"hello\"\nstr1 = \"world\""
+                "app = exe(name=\"app1\")\nlib = exe(name=\"app2\")\n"
+                "\nsum = [1,2,[8,9]] + [4,5,[7]]\nfor i in 5:\n\tb = i";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

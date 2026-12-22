@@ -22,7 +22,7 @@ test: ${COMMON_SRC} ${TESTS}/*.c
 	${CC} ${TFLAGS} $^ ${STRUCTS} -lcunit -o ${BUILD}/test
 
 run: app
-	${VFLAGS} ${BUILD}/${APP} $(file)
+	${BUILD}/${APP} $(file)
 
 run_tests: test
 	${VFLAGS} ${BUILD}/test

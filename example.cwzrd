@@ -1,0 +1,1088 @@
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count
+
+items = [1, 2, 3, 4, 5]
+prices = [10, 20, 30, 40, 50]
+names = ["apple", "banana", "cherry", "date", "elder"]
+total = 0
+count = 0
+active = true
+limit = 3
+threshold = 25
+label = "start"
+result = [0, 0, 0]
+
+if active:
+    label = "running"
+    count = count + 1
+    total = total + 1
+
+for i in range(limit):
+    count = count + 1
+    total = total + i
+    if i > 1:
+        label = "mid"
+    else:
+        label = "early"
+
+for item in items:
+    total = total + item
+    count = count + 1
+    if item > 3:
+        label = "big"
+    else:
+        label = "small"
+
+for price in prices:
+    total = total + price
+    if price > threshold:
+        result = result + 1
+    else:
+        result = result + 1
+
+for name in names:
+    if name == "cherry":
+        label = "found"
+        result = result + 1
+
+if total > 100:
+    active = true
+    label = "high"
+else:
+    active = false
+    label = "low"
+
+for i in 5:
+    if i == 0:
+        result = result + 10
+    elif i == 1:
+        result = result + 20
+    else:
+        result = result + 30
+
+for i in 3:
+    for j in 3:
+        result = result + 1
+        if i == j:
+            result = result + 1
+
+biglist = [100, 200, 300]
+for x in biglist:
+    total = total + x
+    if x > 150:
+        result = result + 5
+    else:
+        result = result + 5
+
+words = ["one", "two", "three"]
+for w in words:
+    if w == "two":
+        label = "two"
+    else:
+        label = "other"
+
+if count > 10:
+    active = true
+else:
+    active = false
+
+if total > 500:
+    label = "huge"
+else:
+    label = "ok"
+
+for i in 4:
+    total = total + i * 2
+    if total > 600:
+        label = "cap"
+    else:
+        label = "grow"
+
+final = total + count

@@ -45,8 +45,10 @@ void _scope_set(Vector* fields, Value val) {
             if (var->value.type == V_TARGET) {
                 _value_set_target(var->value.data.target, fields, val);
             }
-            else
+            else {
+                _value_free(var->value);
                 var->value = val;
+            }
             return;
         }
     }
@@ -55,6 +57,7 @@ void _scope_set(Vector* fields, Value val) {
     var.name = strdup(name);
     var.value = val;
     vecpush(scope, &var);
+
     // Add node to graph
     if (val.type == V_TARGET) {
         vecpush(graph, &val.data.target);
