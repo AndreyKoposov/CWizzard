@@ -65,6 +65,7 @@ void _scope_set(Vector* fields, Value val) {
 }
 
 Value _scope_get(char* name) {
+    // searching for var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         if (streq(var.name, name))
@@ -81,6 +82,22 @@ void _free_scope() {
         _value_free(var.value);
     }
     vecdes(scope);
+}
+
+void _scope_delete(Vector* fields) {
+    // extract first field
+    ANode* node = *(ANode**)vecat(fields, 0);
+    char* name = node->node.ident.value;
+
+    // searching for var
+    for (size_t i = 0; i < vecsize(scope); i++) {
+        Var var = *(Var*)vecat(scope, i);
+        if (streq(var.name, name)) {
+            _value_free(var.value);
+            free(var.name);
+            vecerase(scope, i);
+        }
+    }
 }
 
 Vector* interpret(ANode* head) {
@@ -165,6 +182,8 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
             }
             i.data.num++;
         }
+
+        _scope_delete(fields);
         break;
     case V_STRING:
         // TODO
@@ -178,6 +197,8 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
                 _interpret_stmt(node);
             }
         }
+
+        _scope_delete(fields);
         break;
     
     default:
