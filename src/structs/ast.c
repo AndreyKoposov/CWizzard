@@ -12,7 +12,9 @@ void _print_prefix(FILE* file, int offset) {
 
 ANode* ast_create_error(Token* token, char* msg) {
     ANode* node = ast_create(N_ERROR);
-    snprintf(node->node.error.msg, 64, "Error at line: %ld, %s", token->row, msg);
+    node->row = token->row;
+    node->col = token->col;
+    snprintf(node->node.error.msg, 64, "%s", msg);
 
     return node;
 }

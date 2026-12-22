@@ -14,7 +14,7 @@ void _value_print(Value value) {
     if (value.type == V_STRING)
         printf("%s", value.data.str);
     if (value.type == V_ERROR)
-        printf("%s", value.data.error);
+        printf("%s", value.data.error.msg);
     if (value.type == V_LIST) {
         printf("[");
         for (size_t i = 0; i < vecsize(value.data.list); i++) {
@@ -30,10 +30,12 @@ void _value_print(Value value) {
     }
 }
 
-Value _value_create_error(char* msg) {
+Value _value_create_error(char* msg, size_t row, size_t col) {
     Value error = {0};
     error.type = V_ERROR;
-    error.data.error = msg;
+    error.data.error.msg = msg;
+    error.data.error.row = row;
+    error.data.error.col = col;
 
     return error;
 }

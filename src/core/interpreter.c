@@ -9,6 +9,7 @@
 #include "operators.h"
 #include "builtins.h"
 #include "graph.h"
+#include "printer.h"
 
 #define streq(str1, str2) (strcmp(str1, str2) == 0)
 
@@ -72,7 +73,7 @@ Value _scope_get(char* name) {
             return var.value;
     }
 
-    return _value_create_error("Unknown variable");
+    return _value_create_error("Unknown variable", 1, 1);
 }
 
 void _free_scope() {
@@ -138,10 +139,22 @@ void _interpret_stmt(ANode* node) {
 }
 
 void _interpret_assign(ANode* field, ANode* expr) {
+    if (field->type == N_ERROR) {
+        printer_error(field->node.error.msg, field->col, field->row);
+        return;
+    }
+    if (expr->type == N_ERROR) {
+        printer_error(expr->node.error.msg, expr->col, expr->row);
+        return;
+    }
+
     Vector* idents = field->node.dot.fields;
     Value value = _interpret_expr(expr);
 
-    _scope_set(idents, value);
+    if (value.type == V_ERROR)
+        printer_error(value.data.error.msg, value.data.error.row, value.data.error.col);
+    else
+        _scope_set(idents, value);
 }
 
 void _interpret_if(Vector* yes, Vector* no, ANode* expr) {
@@ -230,7 +243,7 @@ Value _interpret_expr(ANode* expr) {
         break;
     }
 
-    return _value_create_error("Error");
+    return _value_create_error("Expected expression", expr->row, expr->col);
 }
 
 Value _interpret_binop(ANode* binop) {
@@ -291,7 +304,7 @@ Value _interpret_binop(ANode* binop) {
         return operator_neq(left, right);
     }
     else
-        return _value_create_error("Unkown operator");
+        return _value_create_error("Unkown operator", binop->row, binop->col);
 }
 
 Value _interpret_unar(ANode* unar) {
@@ -303,7 +316,7 @@ Value _interpret_unar(ANode* unar) {
     else if (streq(op, "not"))
         return operator_not(term);
     else
-        return _value_create_error("Unknown operator");
+        return _value_create_error("Unknown operator", unar->row, unar->col);
 }
 
 Value _interpret_string(ANode* string) {
@@ -326,7 +339,13 @@ Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
     Value res = _scope_get(var_name);
 
-    return _value_deepcopy(res);
+    if (res.type == V_ERROR) {
+        res.data.error.row = ident->row;
+        res.data.error.col = ident->col;
+        return res;
+    }
+    else 
+        return _value_deepcopy(res);
 }
 
 Value _interpret_list(ANode* list) {

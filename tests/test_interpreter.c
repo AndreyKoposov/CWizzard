@@ -105,3 +105,26 @@ void test_interpreter_4(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+// errors
+void test_interpreter_5(void) {
+    // Arrange
+    char* str = "x = 3\nx = 3 + + 5\n";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+
+    // Act
+    Vector* graph = interpret(ast);
+
+    // Assert
+
+    // Clean up
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* t = *(Target**)vecat(graph, i);
+        free(t->name);
+        free(t);
+    }
+    vecdes(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

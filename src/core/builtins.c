@@ -32,7 +32,7 @@ Value call_helper(char* name, Vector* args) {
             return helper.fun(args);
     }
 
-    return _value_create_error("Unknown function");
+    return _value_create_error("Unknown function", 1, 1);
 }
 
 void destroy_helpers() {

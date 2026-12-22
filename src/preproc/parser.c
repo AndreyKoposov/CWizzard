@@ -332,6 +332,8 @@ ANode* _field() {
     }
 
     field->node.dot.fields = fields;
+    field->row = left->row;
+    field->col = left->col;
 
     return field;
 }
@@ -537,8 +539,8 @@ ANode* _ident() {
 
     ANode* ident = ast_create(N_IDE);
     ident->node.ident.value = _get_value(curr->value);
-    ident->row = ident->row;
-    ident->col = ident->col;
+    ident->row = curr->row;
+    ident->col = curr->col;
 
     return ident;
 }
@@ -561,6 +563,8 @@ ANode* _number() {
 
     ANode* number = ast_create(N_NUM);
     number->node.number.value = int_value;
+    number->row = curr->row;
+    number->col = curr->col;
     
     return number;
 }

@@ -116,7 +116,7 @@ int lexer_parse(char* str, Vector* tokens) {
             value = vector(sizeof(char), NULL, NULL);
             do
                 vecpush(value, &str[i++]);
-            while (i < len && (isalpha(str[i]) || isdigit(str[i]) || c == '_'));
+            while (i < len && (isalpha(str[i]) || isdigit(str[i]) || str[i] == '_'));
             vecpush(value, &terminator);
             i--;
 
@@ -224,7 +224,7 @@ int lexer_parse(char* str, Vector* tokens) {
     }
 
     // Если остались незакрытые TAB-ы, то проставляем нужное количество UNTAB
-    for (int i = 0; i < tabs_global; i++)
+    for (int j = 0; j < tabs_global; j++)
         _add_token(tokens, UNTAB, NULL, row, 0);
 
     // Добавляем конец ввода
