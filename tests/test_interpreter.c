@@ -108,7 +108,7 @@ void test_interpreter_4(void) {
 // errors
 void test_interpreter_5(void) {
     // Arrange
-    char* str = "x = 3\nx = 37 and r";
+    char* str = "x = 3\nx = 37 and \"string\"\nt = \nvar = (3 + 8\t";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     int status = lexer_parse(str, tokens);
     if (status != 0) CU_FAIL_FATAL();

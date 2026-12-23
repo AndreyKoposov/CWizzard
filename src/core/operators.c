@@ -5,10 +5,8 @@
 
 
 Value operator_plus(Value left, Value right) {
-    Value null = {0};
-
     if (left.type != right.type) 
-        return null;
+        return _value_create_error("Different types", 1, 1);
 
     Value res = {0};
     res.type = left.type;
@@ -48,7 +46,7 @@ Value operator_plus(Value left, Value right) {
         res.data.list = sum;
     }
     else
-        return null;
+        return _value_create_error("Unexpected type", 1, 1);
 
     return res;
 }

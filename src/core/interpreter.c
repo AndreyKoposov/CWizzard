@@ -143,12 +143,12 @@ void _interpret_assign(ANode* field, ANode* expr) {
         printer_error(field->node.error.msg, field->row, field->col);
         return;
     }
+    Vector* idents = field->node.dot.fields;
+
     if (expr->type == N_ERROR) {
         printer_error(expr->node.error.msg, expr->row, expr->col);
         return;
     }
-
-    Vector* idents = field->node.dot.fields;
     Value value = _interpret_expr(expr);
 
     if (value.type == V_ERROR)
@@ -222,6 +222,15 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
 }
 
 Value _interpret_expr(ANode* expr) {
+    if (expr->type == N_ERROR) {
+        Value error = {0};
+        error.type = V_ERROR;
+        error.data.error.msg = expr->node.error.msg;
+        error.data.error.row = expr->row;
+        error.data.error.col = expr->col;
+        return error;
+    }
+
     switch (expr->type)
     {
     case N_BINOP:
@@ -249,6 +258,9 @@ Value _interpret_expr(ANode* expr) {
 Value _interpret_binop(ANode* binop) {
     char* op = binop->node.binop.op;
     Value left = _interpret_expr(binop->node.binop.left);
+
+    if (left.type == V_ERROR) return left;
+    
     // and 
     if (streq(op, "and")) {
         if (left.data.num == 0) {
@@ -257,8 +269,17 @@ Value _interpret_binop(ANode* binop) {
             and_val.data.num = 0;
             return and_val;
         }
-        else
-            return operator_and(left, _interpret_expr(binop->node.binop.right));
+        else {
+            Value right = _interpret_expr(binop->node.binop.right);
+            if (right.type == V_ERROR) return right;
+            Value res = operator_and(left, right);
+            if (res.type == V_ERROR) {
+                _value_free(right);
+                res.data.error.row = binop->row;
+                res.data.error.col = binop->col;
+            }
+            return res;
+        }
     }
     // or
     if (streq(op, "or")) {
@@ -268,43 +289,62 @@ Value _interpret_binop(ANode* binop) {
             or_val.data.num = 1;
             return or_val;
         }
-        else
-            return operator_or(left, _interpret_expr(binop->node.binop.right));
+        else {
+            Value right = _interpret_expr(binop->node.binop.right);
+            if (right.type == V_ERROR) return right;
+            Value res = operator_or(left, right);
+            if (res.type == V_ERROR) {
+                _value_free(right);
+                res.data.error.row = binop->row;
+                res.data.error.col = binop->col;
+            }
+            return res;
+        }
     }
     // other operators
     Value right = _interpret_expr(binop->node.binop.right);
+    if (right.type == V_ERROR) return right;
+    Value res;
 
-    if (streq(op, "+"))
-        return operator_plus(left, right);
+    if (streq(op, "+")) {
+        res = operator_plus(left, right);
+    }
     else if (streq(op, "-")) {
-        return operator_minus(left, right);
+        res = operator_minus(left, right);
     }
     else if (streq(op, "*")) {
-        return operator_mul(left, right);
+        res = operator_mul(left, right);
     }
     else if (streq(op, "/")) {
-        return operator_divide(left, right);
+        res = operator_divide(left, right);
     }
     else if (streq(op, "==")) {
-        return operator_eq(left, right);
+        res = operator_eq(left, right);
     }
     else if (streq(op, "<")) {
-        return operator_les(left, right);
+        res = operator_les(left, right);
     }
     else if (streq(op, ">")) {
-        return operator_gre(left, right);
+        res = operator_gre(left, right);
     }
     else if (streq(op, "<=")) {
-        return operator_le(left, right);
+        res = operator_le(left, right);
     }
     else if (streq(op, ">=")) {
-        return operator_ge(left, right);
+        res = operator_ge(left, right);
     }
     else if (streq(op, "!=")) {
-        return operator_neq(left, right);
+        res = operator_neq(left, right);
     }
     else
         return _value_create_error("Unkown operator", binop->row, binop->col);
+
+    if (res.type == V_ERROR) {
+        res.data.error.row = binop->row;
+        res.data.error.col = binop->col;
+    }
+
+    return res;
 }
 
 Value _interpret_unar(ANode* unar) {
