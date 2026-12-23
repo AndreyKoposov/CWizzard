@@ -4,9 +4,16 @@
 #include "operators.h"
 
 
-Value operator_plus(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+void _free_args(Value left, Value right) {
+    _value_free(left);
+    _value_free(right);
+}
+
+Value operator_plus(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = left.type;
@@ -22,8 +29,7 @@ Value operator_plus(Value left, Value right) {
         strcpy(str, left.data.str);
         strcpy(str+len1, right.data.str);
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
 
         res.data.str = str;
     }
@@ -45,45 +51,57 @@ Value operator_plus(Value left, Value right) {
 
         res.data.list = sum;
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_minus(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_minus(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = left.type;
 
     if (left.type == V_NUMBER)
         res.data.num = left.data.num - right.data.num;
-    else 
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_mul(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_mul(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = left.type;
 
     if (left.type == V_NUMBER)
         res.data.num = left.data.num * right.data.num;
-    else 
-        return _value_create_error("Unexpected type", 1, 1);
+    else  {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_divide(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_divide(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = left.type;
@@ -105,15 +123,19 @@ Value operator_divide(Value left, Value right) {
 
         res.data.str = str;
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_eq(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_eq(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -126,15 +148,19 @@ Value operator_eq(Value left, Value right) {
         free(left.data.str);
         free(right.data.str);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_les(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_les(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -144,18 +170,21 @@ Value operator_les(Value left, Value right) {
     else if (left.type == V_STRING) {
         res.data.num = strcmp(left.data.str, right.data.str) == -1;
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_gre(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_gre(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -165,18 +194,21 @@ Value operator_gre(Value left, Value right) {
     else if (left.type == V_STRING) {
         res.data.num = strcmp(left.data.str, right.data.str) == 1;
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_le(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_le(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type)  {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -186,18 +218,21 @@ Value operator_le(Value left, Value right) {
     else if (left.type == V_STRING) {
         res.data.num = strcmp(left.data.str, right.data.str) != 1;
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_ge(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_ge(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -207,18 +242,21 @@ Value operator_ge(Value left, Value right) {
     else if (left.type == V_STRING) {
         res.data.num = strcmp(left.data.str, right.data.str) != -1;
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_neq(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_neq(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
@@ -228,48 +266,57 @@ Value operator_neq(Value left, Value right) {
     else if (left.type == V_STRING) {
         res.data.num = strcmp(left.data.str, right.data.str) != 0;
 
-        free(left.data.str);
-        free(right.data.str);
+        _free_args(left, right);
     }
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_and(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_and(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
 
     if (left.type == V_NUMBER)
         res.data.num = left.data.num && right.data.num;
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_or(Value left, Value right) {
-    if (left.type != right.type) 
-        return _value_create_error("Different types", 1, 1);
+Value operator_or(Value left, Value right, size_t row, size_t col) {
+    if (left.type != right.type) {
+        _free_args(left, right);
+        return _value_create_error("Different types", row, col);
+    }
 
     Value res = {0};
     res.type = V_NUMBER;
 
     if (left.type == V_NUMBER)
         res.data.num = left.data.num || right.data.num;
-    else
-        return _value_create_error("Unexpected type", 1, 1);
+    else {
+        _free_args(left, right);
+        return _value_create_error("Unexpected type", row, col);
+    }
 
     return res;
 }
 
-Value operator_neg(Value term) {
+Value operator_neg(Value term, size_t row, size_t col) {
     if (term.type != V_NUMBER)
-        return term;
+        return _value_create_error("Number expected", row, col);
 
     Value res = {0};
     res.type = term.type;
@@ -278,9 +325,9 @@ Value operator_neg(Value term) {
     return res;
 }
 
-Value operator_not(Value term) {
+Value operator_not(Value term, size_t row, size_t col) {
     if (term.type != V_NUMBER)
-        return term;
+        return _value_create_error("Number expected", row, col);
 
     Value res = {0};
     res.type = term.type;

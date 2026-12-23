@@ -76,7 +76,7 @@ Value _scope_get(char* name) {
     return _value_create_error("Unknown variable", 1, 1);
 }
 
-void _free_scope() {
+void _scope_free() {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         free(var.name);
@@ -100,6 +100,22 @@ void _scope_delete(Vector* fields) {
         }
     }
 }
+// returns true, if there is no error
+bool _try_handle_parse_error(ANode* error) {
+    if (error->type == N_ERROR)
+        printer_error(error->node.error.msg, error->row, error->col);
+    
+    return error->type != N_ERROR;
+}
+// returns true, if there is no error
+bool _try_handle_runtime_error(Value error) {
+    if (error.type == V_ERROR) {
+        printer_error(error.data.error.msg, error.data.error.row, error.data.error.col);
+        _value_free(error);
+    }
+
+    return error.type != V_ERROR;
+}
 
 Vector* interpret(ANode* head) {
     if (!head) return NULL;
@@ -111,10 +127,11 @@ Vector* interpret(ANode* head) {
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
-        _interpret_stmt(node);
+        if (_try_handle_parse_error(node))
+            _interpret_stmt(node);
     }
     // free
-    _free_scope();
+    _scope_free();
     destroy_helpers();
 
     return graph;
@@ -124,13 +141,18 @@ void _interpret_stmt(ANode* node) {
     switch (node->type)
     {
     case N_ASSIGN:
-        _interpret_assign(node->node.assign.name, node->node.assign.value);
+        if (_try_handle_parse_error(node->node.assign.name) &&
+            _try_handle_parse_error(node->node.assign.value))
+            _interpret_assign(node->node.assign.name, node->node.assign.value);
         break;
     case N_IF:
-        _interpret_if(node->node.if_stmt.body, node->node.if_stmt.else_body, node->node.if_stmt.cond);
+        if (_try_handle_parse_error(node->node.if_stmt.cond))
+            _interpret_if(node->node.if_stmt.body, node->node.if_stmt.else_body, node->node.if_stmt.cond);
         break;
     case N_FOR:
-        _interpret_for(node->node.for_stmt.ident, node->node.for_stmt.expr, node->node.for_stmt.body);
+        if (_try_handle_parse_error(node->node.for_stmt.ident) &&
+            _try_handle_parse_error(node->node.for_stmt.expr))
+            _interpret_for(node->node.for_stmt.ident, node->node.for_stmt.expr, node->node.for_stmt.body);
         break;
     
     default:
@@ -139,59 +161,61 @@ void _interpret_stmt(ANode* node) {
 }
 
 void _interpret_assign(ANode* field, ANode* expr) {
-    if (field->type == N_ERROR) {
-        printer_error(field->node.error.msg, field->row, field->col);
-        return;
-    }
     Vector* idents = field->node.dot.fields;
-
-    if (expr->type == N_ERROR) {
-        printer_error(expr->node.error.msg, expr->row, expr->col);
-        return;
-    }
     Value value = _interpret_expr(expr);
 
-    if (value.type == V_ERROR)
-        printer_error(value.data.error.msg, value.data.error.row, value.data.error.col);
-    else
+    if (_try_handle_runtime_error(value))
         _scope_set(idents, value);
 }
 
 void _interpret_if(Vector* yes, Vector* no, ANode* expr) {
     Value value = _interpret_expr(expr);
 
+    if (!_try_handle_runtime_error(value)) {
+        _value_free(value);
+        return;
+    }
+
     if (value.data.num > 0) {
         for (size_t i = 0; i < vecsize(yes); i++) {
             ANode* node = *(ANode**)vecat(yes, i);
-            _interpret_stmt(node);
+            if (_try_handle_parse_error(node))
+                _interpret_stmt(node);
         }
     }
     else {
         for (size_t i = 0; i < vecsize(no); i++) {
             ANode* node = *(ANode**)vecat(no, i);
-            _interpret_stmt(node);
+            if (_try_handle_parse_error(node))
+                _interpret_stmt(node);
         }
     }
 }
 
 void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
-    Value target = _interpret_expr(expr);
+    Value iter = _interpret_expr(expr);
+
+    if (!_try_handle_runtime_error(iter)) {
+        _value_free(iter);
+        return;
+    }
 
     Vector* fields = vector(sizeof(ANode*), NULL ,NULL);
     vecpush(fields, &ident);
 
     Value i = {0};
-    switch (target.type)
+    switch (iter.type)
     {
     case V_NUMBER:
         i.type = V_NUMBER;
         i.data.num = 0;
 
-        while (i.data.num < target.data.num) {
+        while (i.data.num < iter.data.num) {
             _scope_set(fields, i);
             for (size_t s = 0; s < vecsize(body); s++) {
                 ANode* node = *(ANode**)vecat(body, s);
-                _interpret_stmt(node);
+                if (_try_handle_parse_error(node))
+                    _interpret_stmt(node);
             }
             i.data.num++;
         }
@@ -202,12 +226,13 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
         // TODO
         break;
     case V_LIST:
-        for (size_t el = 0; el < vecsize(target.data.list); el++) {
-            i = *(Value*)vecat(target.data.list, el);
+        for (size_t el = 0; el < vecsize(iter.data.list); el++) {
+            i = *(Value*)vecat(iter.data.list, el);
             _scope_set(fields, _value_deepcopy(i));
             for (size_t s = 0; s < vecsize(body); s++) {
                 ANode* node = *(ANode**)vecat(body, s);
-                _interpret_stmt(node);
+                if (_try_handle_parse_error(node))
+                    _interpret_stmt(node);
             }
         }
 
@@ -217,20 +242,11 @@ void _interpret_for(ANode* ident, ANode* expr, Vector* body) {
     default:
         break;
     }
-    _value_free(target);
+    _value_free(iter);
     vecdes(fields);
 }
 
 Value _interpret_expr(ANode* expr) {
-    if (expr->type == N_ERROR) {
-        Value error = {0};
-        error.type = V_ERROR;
-        error.data.error.msg = expr->node.error.msg;
-        error.data.error.row = expr->row;
-        error.data.error.col = expr->col;
-        return error;
-    }
-
     switch (expr->type)
     {
     case N_BINOP:
@@ -256,10 +272,18 @@ Value _interpret_expr(ANode* expr) {
 }
 
 Value _interpret_binop(ANode* binop) {
+    if (!_try_handle_parse_error(binop->node.binop.left))
+        return _value_create_error("Invalid left expression", binop->node.binop.left->row, binop->node.binop.left->col);
+    if (!_try_handle_parse_error(binop->node.binop.right))
+        return _value_create_error("Invalid right expression", binop->node.binop.right->row, binop->node.binop.right->col);
+
     char* op = binop->node.binop.op;
     Value left = _interpret_expr(binop->node.binop.left);
 
     if (left.type == V_ERROR) return left;
+
+    size_t row = binop->row;
+    size_t col = binop->col;
     
     // and 
     if (streq(op, "and")) {
@@ -272,13 +296,7 @@ Value _interpret_binop(ANode* binop) {
         else {
             Value right = _interpret_expr(binop->node.binop.right);
             if (right.type == V_ERROR) return right;
-            Value res = operator_and(left, right);
-            if (res.type == V_ERROR) {
-                _value_free(right);
-                res.data.error.row = binop->row;
-                res.data.error.col = binop->col;
-            }
-            return res;
+            return operator_and(left, right, row, col);
         }
     }
     // or
@@ -292,69 +310,58 @@ Value _interpret_binop(ANode* binop) {
         else {
             Value right = _interpret_expr(binop->node.binop.right);
             if (right.type == V_ERROR) return right;
-            Value res = operator_or(left, right);
-            if (res.type == V_ERROR) {
-                _value_free(right);
-                res.data.error.row = binop->row;
-                res.data.error.col = binop->col;
-            }
-            return res;
+            return operator_or(left, right, row, col);
         }
     }
     // other operators
     Value right = _interpret_expr(binop->node.binop.right);
     if (right.type == V_ERROR) return right;
-    Value res;
 
     if (streq(op, "+")) {
-        res = operator_plus(left, right);
+        return operator_plus(left, right, row, col);
     }
     else if (streq(op, "-")) {
-        res = operator_minus(left, right);
+        return operator_minus(left, right, row, col);
     }
     else if (streq(op, "*")) {
-        res = operator_mul(left, right);
+        return operator_mul(left, right, row, col);
     }
     else if (streq(op, "/")) {
-        res = operator_divide(left, right);
+        return operator_divide(left, right, row, col);
     }
     else if (streq(op, "==")) {
-        res = operator_eq(left, right);
+        return operator_eq(left, right, row, col);
     }
     else if (streq(op, "<")) {
-        res = operator_les(left, right);
+        return operator_les(left, right, row, col);
     }
     else if (streq(op, ">")) {
-        res = operator_gre(left, right);
+        return operator_gre(left, right, row, col);
     }
     else if (streq(op, "<=")) {
-        res = operator_le(left, right);
+        return operator_le(left, right, row, col);
     }
     else if (streq(op, ">=")) {
-        res = operator_ge(left, right);
+        return operator_ge(left, right, row, col);
     }
     else if (streq(op, "!=")) {
-        res = operator_neq(left, right);
+        return operator_neq(left, right, row, col);
     }
     else
-        return _value_create_error("Unkown operator", binop->row, binop->col);
-
-    if (res.type == V_ERROR) {
-        res.data.error.row = binop->row;
-        res.data.error.col = binop->col;
-    }
-
-    return res;
+        return _value_create_error("Unkown operator", row, col);
 }
 
 Value _interpret_unar(ANode* unar) {
+    if (!_try_handle_parse_error(unar->node.unar.term))
+        return _value_create_error("Invalid expression", unar->node.unar.term->row, unar->node.unar.term->col);
+
     char* op = unar->node.unar.op;
     Value term = _interpret_expr(unar->node.unar.term);
 
     if (streq(op, "-"))
-        return operator_neg(term);
+        return operator_neg(term, unar->row, unar->col);
     else if (streq(op, "not"))
-        return operator_not(term);
+        return operator_not(term, unar->row, unar->col);
     else
         return _value_create_error("Unknown operator", unar->row, unar->col);
 }
