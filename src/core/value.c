@@ -48,6 +48,18 @@ void _value_set_target(Target* target, ANode* field, Value val) {
             free(target->name);
         target->name = val.data.str;
     }
+    else if (strcmp(name, "deps") == 0) {
+        if (target->deps)
+            vecdes(target->deps);
+
+        target->deps = vector(sizeof(Target**), NULL, NULL);
+        for (size_t i = 0; i < vecsize(val.data.list); i++) {
+            Value t = *(Value*)vecat(val.data.list, i);
+            vecpush(target->deps, &t.data.target);
+        }
+
+        _value_free(val);
+    }
 }
 
 Value _value_create_target(Vector* args) {

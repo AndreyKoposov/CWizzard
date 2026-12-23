@@ -130,3 +130,29 @@ void test_interpreter_5(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+// deps
+void test_interpreter_6(void) {
+    // Arrange
+    char* str = "lib1 = exe(name=\"lib1\")\nlib2 = exe(name=\"lib2\")\napp = exe(name=\"app\")\napp.deps = [lib1, lib2]";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    int status = lexer_parse(str, tokens);
+    if (status != 0) CU_FAIL_FATAL();
+    ANode* ast = parser_parse(tokens);
+
+    // Act
+    Vector* graph = interpret(ast);
+
+    // Assert
+
+    // Clean up
+    graph_print(graph);
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* t = *(Target**)vecat(graph, i);
+        free(t->name);
+        vecdes(t->deps);
+        free(t);
+    }
+    vecdes(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

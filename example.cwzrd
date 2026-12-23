@@ -7,21 +7,21 @@ ldflags = "-lm"
 src_main = "src/main.c"
 src_util = "src/util.c"
 src_parser = "src/parser.c"
-src_lexer = 
+src_lexer = "some value"
 
 inc_dir = "include"
 build_dir = "build"
 bin_name = "myapp"
 
 debug = false
-verbose = true)
-clean_build = 
+verbose = true
+clean_build = false
 
 if clean_build:
     app = exe(name="rm_rf")
 
 if verbose:
-     = 10
+    i = 10
 
 c1 = exe(name="compile")
 c2 = exe(name="compile")

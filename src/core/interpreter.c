@@ -36,9 +36,9 @@ void _scope_set(Vector* fields, Value val) {
     ANode* node = *(ANode**)vecat(fields, 0);
     char* name = node->node.ident.value;
     // debug
-    // printf("\n%s = ", name);
-    // _value_print(val);
-    // printf("\n");
+    printf("\n%s = ", name);
+    _value_print(val);
+    printf("\n");
     // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var* var = (Var*)vecat(scope, i);

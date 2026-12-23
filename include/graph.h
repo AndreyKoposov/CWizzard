@@ -30,5 +30,7 @@ typedef struct Target {
     NodeSpecific spec;
 } Target;
 
+void graph_print(Vector* graph);
+
 
 #endif
