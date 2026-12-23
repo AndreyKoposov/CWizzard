@@ -40,34 +40,33 @@ Value _value_create_error(char* msg, size_t row, size_t col) {
     return error;
 }
 
+void _value_set_target(Target* target, ANode* field, Value val) {
+    char* name = field->node.ident.value;
+
+    if (strcmp(name, "name") == 0) {
+        if (target->name)
+            free(target->name);
+        target->name = val.data.str;
+    }
+}
+
 Value _value_create_target(Vector* args) {
     Value res = {0};
     res.type = V_TARGET;
 
-    Target* node = malloc(sizeof(Target));
+    Target* target = malloc(sizeof(Target));
+    memset(target, 0, sizeof(Target));
 
     for (size_t i = 0; i < vecsize(args); i++) {
         Arg arg = *(Arg*)vecat(args, i);
         ANode* arg_name = *(ANode**)vecat(arg.field, 0);
 
-        if (strcmp(arg_name->node.ident.value, "name") == 0) {
-            node->name = strdup(arg.value.data.str);
-        }
+        _value_set_target(target, arg_name, _value_deepcopy(arg.value));
     }
 
-    res.data.target = node;
+    res.data.target = target;
 
     return res;
-}
-
-void _value_set_target(Target* target, Vector* fields, Value val) {
-    ANode* name_node = *(ANode**)vecat(fields, 1);
-    char* name = name_node->node.ident.value;
-
-    if (strcmp(name, "name") == 0) {
-        free(target->name);
-        target->name = val.data.str;
-    }
 }
 
 void _value_free(Value value) {

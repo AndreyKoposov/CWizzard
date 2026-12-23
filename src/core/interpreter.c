@@ -36,15 +36,17 @@ void _scope_set(Vector* fields, Value val) {
     ANode* node = *(ANode**)vecat(fields, 0);
     char* name = node->node.ident.value;
     // debug
-    printf("\n%s = ", name);
-    _value_print(val);
-    printf("\n");
+    // printf("\n%s = ", name);
+    // _value_print(val);
+    // printf("\n");
     // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var* var = (Var*)vecat(scope, i);
         if (streq(var->name, name)) {
             if (var->value.type == V_TARGET) {
-                _value_set_target(var->value.data.target, fields, val);
+                ANode* field = *(ANode**)vecat(fields, 1);
+                _value_set_target(var->value.data.target, field, _value_deepcopy(val));
+                _value_free(val);
             }
             else {
                 _value_free(var->value);
