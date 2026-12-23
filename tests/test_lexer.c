@@ -306,8 +306,8 @@ void test_6(void) {
     int status = lexer_parse(str, tokens);
 
     // Assert
-    CU_ASSERT_EQUAL(vecsize(tokens), 4);
-    CU_ASSERT_EQUAL(status, -1);
+    CU_ASSERT_EQUAL(vecsize(tokens), 6);
+    CU_ASSERT_EQUAL(status, 0);
 
     Token token1 = *(Token*)vecat(tokens, 0);
     CU_ASSERT_EQUAL(token1.type, IDENT);
@@ -320,6 +320,9 @@ void test_6(void) {
 
     Token token4 = *(Token*)vecat(tokens, 3);
     CU_ASSERT_EQUAL(token4.type, EOL);
+
+    Token token5 = *(Token*)vecat(tokens, 4);
+    CU_ASSERT_EQUAL(token5.type, ERROR);
 
     // Clean
     for (size_t i = 0; i < vecsize(tokens); i++) {
@@ -927,14 +930,16 @@ void test_25(void) {
     int status;
     Vector* tokens = lex("app = 1\nlib @ 2", &status);
 
-    CU_ASSERT_EQUAL(status, -1);
+    CU_ASSERT_EQUAL(status, 0);
     // До @ успели добавить: IDENT, ASSIGN, NUMBER, EOL, IDENT
-    CU_ASSERT_EQUAL(vecsize(tokens), 5);
+    CU_ASSERT_EQUAL(vecsize(tokens), 8);
     assert_token(tokens, 0, IDENT,  "app");
     assert_token(tokens, 1, ASSIGN, NULL);
     assert_token(tokens, 2, NUMBER, "1");
     assert_token(tokens, 3, EOL,    NULL);
     assert_token(tokens, 4, IDENT,  "lib");
+    assert_token(tokens, 5, ERROR,  NULL);
+    assert_token(tokens, 6, NUMBER, "2");
 
     destroy_tokens(tokens);
 }
