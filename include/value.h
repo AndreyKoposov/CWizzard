@@ -28,6 +28,7 @@ Value _value_create_error(char* msg, size_t row, size_t col);
 void _value_set_target_args(Target* target, Vector* args);
 Value _value_create_target();
 void _value_set_target(Target* target, ANode* field, Value val);
+Value _value_get_target(Target* target, ANode* field);
 void _value_free(Value value);
 Value _value_deepcopy(Value value);
 

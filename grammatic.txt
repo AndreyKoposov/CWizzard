@@ -18,7 +18,7 @@ field       -> IDENT (DOT IDENT)*
 expr        -> expr1 (('+' | '-') expr1)* | call
 expr1       -> term (('*' | '/') term)*
 unar        -> (not | -) term
-term        -> STRING | NUMBER | IDENT | '(' expr ')' | '[' list ']'
+term        -> STRING | NUMBER | IDENT | '(' expr ')' | '[' list ']' | field
 call        -> IDENT '(' args ')'
 args        -> (assign (',' assign)*)?
 list        -> (unar (',' unar)*)?

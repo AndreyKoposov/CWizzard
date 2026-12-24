@@ -52,7 +52,7 @@ void _value_set_target(Target* target, ANode* field, Value val) {
         if (target->deps)
             vecdes(target->deps);
 
-        target->deps = vector(sizeof(Target**), NULL, NULL);
+        target->deps = vector(sizeof(Target*), NULL, NULL);
         for (size_t i = 0; i < vecsize(val.data.list); i++) {
             Value t = *(Value*)vecat(val.data.list, i);
             vecpush(target->deps, &t.data.target);
@@ -60,6 +60,44 @@ void _value_set_target(Target* target, ANode* field, Value val) {
 
         _value_free(val);
     }
+}
+
+Value _value_get_target(Target* target, ANode* field) {
+    char* name = field->node.ident.value;
+
+    Value res = {0};
+
+    if (strcmp(name, "name") == 0) {
+        res.type = V_STRING;
+
+        if (!target->name) {
+            // return empty string
+            char* empty = malloc(sizeof(char));
+            if (!empty) exit(1);
+            memset(empty, '\0', 1);
+            res.data.str = empty;
+        }
+        else
+            res.data.str = strdup(target->name);
+    }
+    else if (strcmp(name, "deps") == 0) {
+        res.type = V_LIST;
+        res.data.list = vector(sizeof(Value), NULL, NULL);
+
+        if (target->deps) {
+            for (size_t i = 0; i < vecsize(target->deps); i++) {
+                Target* t = *(Target**)vecat(target->deps, i);
+
+                Value el = {0};
+                el.type = V_TARGET;
+                el.data.target = t;
+
+                vecpush(res.data.list, &el);
+            }
+        }
+    }
+
+    return res;
 }
 
 void _value_set_target_args(Target* target, Vector* args) {

@@ -428,6 +428,9 @@ ANode* _unar() {
 ANode* _term() {
     Token* curr = _look_n(0);
 
+    // field
+    if (curr->type == IDENT && _look_n(1)->type == DOT)
+        return _field();
     if (curr->type == IDENT)
         return _ident();
     else if (curr->type == NUMBER)

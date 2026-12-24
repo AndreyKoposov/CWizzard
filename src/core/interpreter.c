@@ -29,7 +29,7 @@ Value _interpret_number(ANode* number);
 Value _interpret_ident(ANode* ident);
 Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
-
+Value _interpret_field(ANode* field);
 
 void _scope_set(Vector* fields, Value val) {
     // extract first field
@@ -43,11 +43,13 @@ void _scope_set(Vector* fields, Value val) {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var* var = (Var*)vecat(scope, i);
         if (streq(var->name, name)) {
+            // Если переменная это цель, то копируем данные
             if (var->value.type == V_TARGET) {
                 ANode* field = *(ANode**)vecat(fields, 1);
                 _value_set_target(var->value.data.target, field, _value_deepcopy(val));
                 _value_free(val);
             }
+            // если нет - присваиваем значение как есть
             else {
                 _value_free(var->value);
                 var->value = val;
@@ -67,7 +69,7 @@ void _scope_set(Vector* fields, Value val) {
     }
 }
 
-Value _scope_get(char* name) {
+Value _scope_get(char* name, size_t row, size_t col) {
     // searching for var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
@@ -75,7 +77,7 @@ Value _scope_get(char* name) {
             return var.value;
     }
 
-    return _value_create_error("Unknown variable", 1, 1);
+    return _value_create_error("Unknown variable", row, col);
 }
 
 void _scope_free() {
@@ -178,7 +180,7 @@ void _interpret_if(Vector* yes, Vector* no, ANode* expr) {
         return;
     }
 
-    if (value.data.num > 0) {
+    if (value.data.num != 0) {
         for (size_t i = 0; i < vecsize(yes); i++) {
             ANode* node = *(ANode**)vecat(yes, i);
             if (_try_handle_parse_error(node))
@@ -265,6 +267,8 @@ Value _interpret_expr(ANode* expr) {
         return _interpret_list(expr);
     case N_CALL:
         return _interpret_call(expr);
+    case N_DOT:
+        return _interpret_field(expr);
 
     default:
         break;
@@ -386,15 +390,9 @@ Value _interpret_number(ANode* number) {
 
 Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
-    Value res = _scope_get(var_name);
+    Value res = _scope_get(var_name, ident->row, ident->col);
 
-    if (res.type == V_ERROR) {
-        res.data.error.row = ident->row;
-        res.data.error.col = ident->col;
-        return res;
-    }
-    else 
-        return _value_deepcopy(res);
+    return _value_deepcopy(res);
 }
 
 Value _interpret_list(ANode* list) {
@@ -437,4 +435,13 @@ Value _interpret_call(ANode* node) {
     vecdes(call_args);
 
     return res;
+}
+
+Value _interpret_field(ANode* node) {
+    ANode* name = *(ANode**)vecat(node->node.dot.fields, 0);
+    ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
+
+    Value res = _scope_get(name->node.string.value, node->row, node->col);
+
+    return _value_get_target(res.data.target, field);
 }
