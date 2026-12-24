@@ -133,7 +133,8 @@ void test_interpreter_5(void) {
 // deps
 void test_interpreter_6(void) {
     // Arrange
-    char* str = "lib1 = exe(name=\"lib1\")\nlib2 = exe(name=\"lib2\")\napp = exe(name=\"app\")\napp.deps = [lib1, lib2]";
+    char* str = "lib1 = exe(name=\"lib1\")\nlib2 = exe(name=\"lib2\")\napp = exe(name=\"app\")\napp.deps = [lib1, lib2]"
+                "\nnewapp = exe(\nname=\"newname\",\ndeps=[lib1, lib2]\n)";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     int status = lexer_parse(str, tokens);
     if (status != 0) CU_FAIL_FATAL();

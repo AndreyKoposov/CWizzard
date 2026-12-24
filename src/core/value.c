@@ -62,19 +62,21 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     }
 }
 
-Value _value_create_target(Vector* args) {
-    Value res = {0};
-    res.type = V_TARGET;
-
-    Target* target = malloc(sizeof(Target));
-    memset(target, 0, sizeof(Target));
-
+void _value_set_target_args(Target* target, Vector* args) {
     for (size_t i = 0; i < vecsize(args); i++) {
         Arg arg = *(Arg*)vecat(args, i);
         ANode* arg_name = *(ANode**)vecat(arg.field, 0);
 
         _value_set_target(target, arg_name, _value_deepcopy(arg.value));
     }
+}
+
+Value _value_create_target() {
+    Value res = {0};
+    res.type = V_TARGET;
+
+    Target* target = malloc(sizeof(Target));
+    memset(target, 0, sizeof(Target));
 
     res.data.target = target;
 

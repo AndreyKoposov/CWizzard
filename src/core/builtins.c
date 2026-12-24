@@ -8,9 +8,11 @@
 Vector* whitelist = NULL;
 
 Value _exe_helper(Vector* args) {
-    Value value = _value_create_target(args);
+    Value value = _value_create_target();
 
     // SETUP
+
+    _value_set_target_args(value.data.target, args);
 
     return value;
 }
