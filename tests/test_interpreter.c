@@ -160,7 +160,8 @@ void test_interpreter_6(void) {
 // field as expr
 void test_interpreter_7(void) {
     // Arrange
-    char* str = "lib = exe(name=\"lib_name\")\nname = lib.name + \"postfix\"\nlist = lib.deps + [1, 2, 3]";
+    char* str = "lib = exe(name=\"lib_name\")\nname = lib.name + \"postfix\"\nlist = lib.deps + [1, 2, 3]\n"
+                "lib.name = lib.name + \"_1\"\nanother_lib = lib";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     int status = lexer_parse(str, tokens);
     if (status != 0) CU_FAIL_FATAL();

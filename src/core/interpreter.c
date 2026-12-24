@@ -31,6 +31,15 @@ Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
 Value _interpret_field(ANode* field);
 
+bool _graph_contains(Target* target) {
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* t = *(Target**)vecat(graph, i);
+        if (t == target)
+            return true;
+    }
+    return false;
+}
+
 void _scope_set(Vector* fields, Value val) {
     // extract first field
     ANode* node = *(ANode**)vecat(fields, 0);
@@ -65,7 +74,11 @@ void _scope_set(Vector* fields, Value val) {
 
     // Add node to graph
     if (val.type == V_TARGET) {
-        vecpush(graph, &val.data.target);
+        // Check for target reassignement
+        if (_graph_contains(val.data.target))
+            printer_error("Target reassign detected", node->row, node->col);
+        else
+            vecpush(graph, &val.data.target);
     }
 }
 
