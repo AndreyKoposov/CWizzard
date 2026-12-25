@@ -607,3 +607,24 @@ void test_parser_28(void) {
     lexer_destroy_tokens(tokens);
     fclose(file);
 }
+// increment
+void test_parser_29(void) {
+    // Arrange
+    FILE* file = _open_parser_file();
+    char* str = "app = exe(name=\"app1\")\napp.name + \"test\"\nvar = app.name";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+
+    // Act
+    ANode* ast = parser_parse(tokens);
+
+    // Assert
+    CU_ASSERT_PTR_NOT_NULL(ast);
+
+    _write_parser_file(file, str, ast);
+
+    // Clean up
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+    fclose(file);
+}

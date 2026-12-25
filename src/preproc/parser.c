@@ -296,19 +296,31 @@ ANode* _assign() {
     ANode* field = _field();
     // =
     Token* assign = _eat_curr();
-    if (assign->type != ASSIGN) {
-        ast_destroy(field);
-        return ast_create_error(assign, "Expected '='");
-    }
     // expr
     ANode* expr = _expr();
 
     ANode* node = ast_create(N_ASSIGN);
-
     node->row = field->row;
     node->col = field->col;
     node->node.assign.name = field;
-    node->node.assign.value = expr;
+
+    if (assign->type == OPERATOR) {
+        ANode* incr = ast_create(N_BINOP);
+
+        incr->node.binop.left = ast_deepcopy_field(field);
+        incr->node.binop.op = _get_value(assign->value);
+        incr->node.binop.right = expr;
+
+        node->node.assign.value = incr;
+    }
+    else if (assign->type == ASSIGN) {
+        node->node.assign.value = expr;
+    }
+    else {
+        ast_destroy(expr);
+        ast_destroy(node);
+        return ast_create_error(assign, "Expected '=' or operator");
+    }
 
     return node;
 }
