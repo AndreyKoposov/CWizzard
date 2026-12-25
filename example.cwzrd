@@ -13,9 +13,9 @@ inc_dir = "include"
 build_dir = "build"
 bin_name = "myapp"
 
-debug = false
-verbose = true
-clean_build = false
+debug = False
+verbose = True
+clean_build = False
 
 if clean_build:
     app = exe(name="rm_rf")
@@ -29,14 +29,14 @@ c3 = exe(name="compile")
 c4 = exe(name="compile")
 
 if debug:
-    use = true
+    use = True
 else:
-    use = false
+    use = False
 
 if verbose:
-    success = true
+    success = True
 
 link = exe(name="link")
 
 if verbose:
-    finished = true
+    finished = True

@@ -106,7 +106,7 @@ void test_parser_4(void) {
 void test_parser_5(void) {
     // Arrange
     FILE* file = _open_parser_file();
-    char* str = "if num <= true:\n\tif ver >= false:\n\t\tapp = cal()\n\tlib = lib()\nlib2 = lib()";
+    char* str = "if num <= True:\n\tif ver >= False:\n\t\tapp = cal()\n\tlib = lib()\nlib2 = lib()";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
 

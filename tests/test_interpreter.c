@@ -13,7 +13,7 @@ void test_interpreter_1(void) {
                 "l = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"appname\")"
                 "app.name = \"anothername\"\nz = 3 / 3 - 7 * 8\nconcat = \"str1\" + \"str2\""
                 "dir = \"dir1\" / \"dir2\"\nbool1 = not 1\nbool1 = x == 2\ncmp = \"1.0.17\" < \"1.2.1\"\n"
-                "apps = [app]\napp.name = \"newname\"\napp.name = str\nvar = true and 2";
+                "apps = [app]\napp.name = \"newname\"\napp.name = str\nvar = True and 2";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);

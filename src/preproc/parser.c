@@ -569,9 +569,9 @@ ANode* _number() {
     int int_value = 0;
 
     // true -> 1 | false -> 0
-    if (strcmp("true", value) == 0)
+    if (strcmp("True", value) == 0)
         int_value = 1;
-    else if (strcmp("false", value) == 0)
+    else if (strcmp("False", value) == 0)
         int_value = 0;
     else
         int_value = atoi(value);
