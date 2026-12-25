@@ -24,11 +24,7 @@ void test_interpreter_1(void) {
     // Assert
 
     // Clean up
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -47,11 +43,7 @@ void test_interpreter_2(void) {
     // Assert
 
     // Clean up
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -72,11 +64,7 @@ void test_interpreter_3(void) {
     // Assert
 
     // Clean up
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -96,11 +84,7 @@ void test_interpreter_4(void) {
     // Assert
 
     // Clean up
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -121,11 +105,7 @@ void test_interpreter_5(void) {
     // Assert
 
     // Clean up
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -145,14 +125,9 @@ void test_interpreter_6(void) {
 
     // Assert
 
-    // Clean up
     graph_print(graph);
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        vecdes(t->deps);
-        free(t);
-    }
+    // Clean up
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -172,13 +147,9 @@ void test_interpreter_7(void) {
 
     // Assert
 
-    // Clean up
     graph_print(graph);
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    // Clean up
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
@@ -197,13 +168,9 @@ void test_interpreter_8(void) {
 
     // Assert
 
-    // Clean up
     graph_print(graph);
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
-        free(t->name);
-        free(t);
-    }
+    // Clean up
+    graph_free(graph);
     vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);

@@ -31,6 +31,8 @@ typedef struct Target {
 } Target;
 
 void graph_print(Vector* graph);
+void graph_free(Vector* graph);
+Target* graph_create_target();
 
 
 #endif

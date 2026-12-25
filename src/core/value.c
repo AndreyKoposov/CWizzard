@@ -112,11 +112,7 @@ void _value_set_target_args(Target* target, Vector* args) {
 Value _value_create_target() {
     Value res = {0};
     res.type = V_TARGET;
-
-    Target* target = malloc(sizeof(Target));
-    memset(target, 0, sizeof(Target));
-
-    res.data.target = target;
+    res.data.target = graph_create_target();
 
     return res;
 }
