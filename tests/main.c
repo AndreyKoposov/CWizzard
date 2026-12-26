@@ -117,6 +117,8 @@ int main() {
     if (!CU_add_test(interpreterS, "#23", test_interpreter_pass_1)) cleanup();
     if (!CU_add_test(interpreterS, "#24", test_interpreter_empty_program_1)) cleanup();
     if (!CU_add_test(interpreterS, "#25", test_interpreter_conditions_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#26", test_interpreter_field_increment_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#27", test_interpreter_parens_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

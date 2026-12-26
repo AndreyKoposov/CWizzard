@@ -447,3 +447,32 @@ void test_interpreter_conditions_1(void) {
 
     cleanup_program(graph, ast);
 }
+/* #26 Выражение-инкремент с полем как целью */
+void test_interpreter_field_increment_1(void) {
+    char* str = "app = exe(name=\"app\")\n"
+                "app1 = exe(name=\"app1\")\n"
+                "app2 = exe(name=\"app2\")\n"
+                "app.name + \"2\"\n"
+                "app.name + \"a\"\n"
+                "app1.deps + [app]\n"
+                "app2.deps + app1.deps\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #27 Скобки в выражениях и вызовах */
+void test_interpreter_parens_1(void) {
+    char* str = "x = (1 + (2 + (3 * 4)))\n"
+                "y = ((x))\n"
+                "z = (x + y) / (1 + 1)\n"
+                "l = [(1 + 2), (3 * (4 - 1))]\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}

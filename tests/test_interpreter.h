@@ -23,3 +23,5 @@ void test_interpreter_deps_1(void);
 void test_interpreter_pass_1(void);
 void test_interpreter_empty_program_1(void);
 void test_interpreter_conditions_1(void);
+void test_interpreter_field_increment_1(void);
+void test_interpreter_parens_1(void);
