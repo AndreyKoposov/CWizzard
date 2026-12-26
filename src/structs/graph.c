@@ -27,6 +27,7 @@ void graph_free(Vector* graph) {
 
         free(t);
     }
+    vecdes(graph);
 }
 
 Target* graph_create_target() {

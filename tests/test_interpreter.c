@@ -7,6 +7,32 @@
 #include "printer.h"
 
 
+/* Прогон позитивного сценария: лексер + парсер + интерпретатор.
+ * Возвращает граф (может быть NULL при семантической ошибке). */
+static Vector* run_program(const char* str, int* lex_status, ANode** out_ast)
+{
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    *lex_status = lexer_parse((char*)str, tokens);
+    if (*lex_status != 0) {
+        vecdes(tokens);
+        *out_ast = NULL;
+        return NULL;
+    }
+    ANode* ast = parser_parse(tokens);
+    *out_ast = ast;
+    Vector* graph = interpret(ast);
+    lexer_destroy_tokens(tokens);
+    return graph;
+}
+
+static void cleanup_program(Vector* graph, ANode* ast)
+{
+    if (graph) {
+        graph_free(graph);
+    }
+    if (ast) ast_destroy(ast);
+}
+
 // Basic
 void test_interpreter_1(void) {
     // Arrange
@@ -26,7 +52,6 @@ void test_interpreter_1(void) {
 
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -45,7 +70,6 @@ void test_interpreter_2(void) {
 
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -66,7 +90,6 @@ void test_interpreter_3(void) {
 
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -86,7 +109,6 @@ void test_interpreter_4(void) {
 
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -107,7 +129,6 @@ void test_interpreter_5(void) {
 
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -129,7 +150,6 @@ void test_interpreter_6(void) {
     graph_print(graph);
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -151,7 +171,6 @@ void test_interpreter_7(void) {
     graph_print(graph);
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -172,7 +191,77 @@ void test_interpreter_8(void) {
     graph_print(graph);
     // Clean up
     graph_free(graph);
-    vecdes(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
+}
+// #9
+void test_interpreter_arith_1(void) {
+    char* str = "a = 2 + 3 * 4\n"
+                "b = (2 + 3) * 4\n"
+                "c = 10 - 2 - 3\n"
+                "d = -5 + 8\n"
+                "e = 100 / 5 / 2\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #10 Строковая конкатенация и смешанные выражения */
+void test_interpreter_strings_1(void) {
+    char* str = "s1 = \"hello\"\n"
+                "s2 = \" \"\n"
+                "s3 = \"world\"\n"
+                "s = s1 + s2 + s3\n"
+                "empty = \"\"\n"
+                "s4 = s + empty\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #11 Списки: вложенность, пустой список, доступ через field */
+void test_interpreter_lists_1(void) {
+    char* str = "empty = []\n"
+                "one = [1]\n"
+                "nested = [[1, 2], [3, [4, 5]]]\n"
+                "mixed = [1, \"two\", [3], []]\n"
+                "copy = nested\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #12 exe() с обязательным name, одиночный и множественный */
+void test_interpreter_exe_1(void) {
+    char* str = "a = exe(name=\"a\")\n"
+                "b = exe(name=\"b\")\n"
+                "c = exe(name=a)\n"
+                "d = exe(name=b)\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #13 Обращение к полям через точку и цепочки полей */
+void test_interpreter_fields_1(void) {
+    char* str = "app = exe(name=\"app\")\n"
+                "n = app.name\n"
+                "app.name = \"renamed\"\n"
+                "n2 = app.name\n"
+                "app.deps = [1, 2, 3, app]\n"
+                "d = app.deps\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
 }

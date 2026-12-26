@@ -6,6 +6,7 @@
 #include "value.h"
 #include "builtins.h"
 #include "ast.h"
+#include "printer.h"
 
 
 void _value_print(Value value) {
@@ -44,17 +45,35 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     char* name = field->node.ident.value;
 
     if (strcmp(name, "name") == 0) {
+        if (val.type != V_STRING) {
+            _value_free(val);
+            printer_error("Expected string", field->row, field->col);
+            return;
+        }
+
         if (target->name)
             free(target->name);
         target->name = val.data.str;
     }
     else if (strcmp(name, "deps") == 0) {
+        if (val.type != V_LIST) {
+            _value_free(val);
+            printer_error("Expected list", field->row, field->col);
+            return;
+        }
+
         if (target->deps)
             vecdes(target->deps);
 
         target->deps = vector(sizeof(Target*), NULL, NULL);
         for (size_t i = 0; i < vecsize(val.data.list); i++) {
             Value t = *(Value*)vecat(val.data.list, i);
+
+            if (t.type != V_TARGET) {
+                printer_error("Expected target in deps", field->row, field->col);
+                continue;
+            }
+
             vecpush(target->deps, &t.data.target);
         }
 

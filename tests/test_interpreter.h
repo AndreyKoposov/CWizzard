@@ -6,3 +6,8 @@ void test_interpreter_5(void);
 void test_interpreter_6(void);
 void test_interpreter_7(void);
 void test_interpreter_8(void);
+void test_interpreter_arith_1(void);
+void test_interpreter_strings_1(void);
+void test_interpreter_lists_1(void);
+void test_interpreter_exe_1(void);
+void test_interpreter_fields_1(void);
