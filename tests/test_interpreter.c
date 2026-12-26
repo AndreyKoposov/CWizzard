@@ -356,3 +356,94 @@ void test_interpreter_for_list_1(void) {
 
     cleanup_program(graph, ast);
 }
+/* #20 Ветвление внутри цикла */
+void test_interpreter_if_in_for_1(void) {
+    char* str = "l = [1, 2, 3, 4]\n"
+                "for x in l:\n"
+                "\tif x > 2:\n"
+                "\t\tbig = x\n"
+                "\telse:\n"
+                "\t\tsmall = x\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #21 Пустые и вложенные вызовы exe с name-выражениями */
+void test_interpreter_exe_args_1(void) {
+    char* str = "base = \"app\"\n"
+                "a = exe(name=base + \"_v1\")\n"
+                "b = exe(name=\"prefix_\" + base)\n"
+                "l = [a, b]\n"
+                "c = exe(name=a.name)\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #22 deps: присвоение списка зависимостей и переприсвоение */
+void test_interpreter_deps_1(void) {
+    char* str = "l1 = exe(name=\"l1\")\n"
+                "l2 = exe(name=\"l2\")\n"
+                "app = exe(name=\"app\")\n"
+                "app.deps = [l1]\n"
+                "app.deps = app.deps + [l2]\n"
+                "d = app.deps\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #23 pass и пустые строки между инструкциями */
+void test_interpreter_pass_1(void) {
+    char* str = "\n\n"
+                "x = 1\n"
+                "pass\n"
+                "\n"
+                "if x > 0:\n"
+                "\tpass\n"
+                "\t\t\n"
+                "y = 2\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #24 Комментарии/пробелы (если лексер их поддерживает) и пустой ввод */
+void test_interpreter_empty_program_1(void) {
+    char* str = "# hello world";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    /* Пустая программа даёт пустой граф либо NULL — важно не упасть */
+    cleanup_program(graph, ast);
+}
+/* #25 Сравнения и булевы операторы в условиях */
+void test_interpreter_conditions_1(void) {
+    char* str = "a = 5\n"
+                "b = 10\n"
+                "if a < b:\n"
+                "\tx = 1\n"
+                "if a == 5:\n"
+                "\ty = 2\n"
+                "if not a:\n"
+                "\tz = 3\n"
+                "if a < b:\n"
+                "\tw = 4\n"
+                "else:\n"
+                "\tw = 5\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}

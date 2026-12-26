@@ -111,6 +111,12 @@ int main() {
     if (!CU_add_test(interpreterS, "#17", test_interpreter_if_no_else_1)) cleanup();
     if (!CU_add_test(interpreterS, "#18", test_interpreter_for_number_1)) cleanup();
     if (!CU_add_test(interpreterS, "#19", test_interpreter_for_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#20", test_interpreter_if_in_for_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#21", test_interpreter_exe_args_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#22", test_interpreter_deps_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#23", test_interpreter_pass_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#24", test_interpreter_empty_program_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#25", test_interpreter_conditions_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();
