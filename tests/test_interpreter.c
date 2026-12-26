@@ -265,3 +265,94 @@ void test_interpreter_fields_1(void) {
 
     cleanup_program(graph, ast);
 }
+/* #14 Инкремент: выражение без присваивания трактуется как var = var <op> expr */
+void test_interpreter_increment_1(void) {
+    char* str = "x = 1\n"
+                "x + 2\n"          /* x = x + 2 -> 3 */
+                "x - 1\n"          /* x = x - 1 -> 2 */
+                "x * 5\n"          /* x = x * 5 -> 10 */
+                "x / 2\n"          /* x = x / 2 -> 5 */
+                "app = exe(name=\"app\")\n"
+                "app.name + \"_suffix\"\n" /* app.name = app.name + "_suffix" */
+                "app.deps + [1]\n";        /* app.deps = app.deps + [1] */
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #15 Инкремент строк и списков */
+void test_interpreter_increment_2(void) {
+    char* str = "s = \"a\"\n"
+                "s + \"b\"\n"
+                "s + \"c\"\n"
+                "l = [1]\n"
+                "l + [2]\n"
+                "l + [3, 4]\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #16 Вложенные if / else */
+void test_interpreter_if_nested_1(void) {
+    char* str = "a = 1\n"
+                "b = 2\n"
+                "if a < b:\n"
+                "\tif a == 1:\n"
+                "\t\tx = 10\n"
+                "\telse:\n"
+                "\t\tx = 20\n"
+                "else:\n"
+                "\tx = 30\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #17 if без else */
+void test_interpreter_if_no_else_1(void) {
+    char* str = "a = 1\n"
+                "if a > 0:\n"
+                "\tx = 1\n"
+                "y = 2\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #18 for по числу (итерация 0..N-1) */
+void test_interpreter_for_number_1(void) {
+    char* str = "s = 0\n"
+                "for i in 10:\n"
+                "\ts + i\n"
+                "last = i\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}
+/* #19 for по списку, вложенные for */
+void test_interpreter_for_list_1(void) {
+    char* str = "l = [1, 2, 3]\n"
+                "for i in l:\n"
+                "\tfor j in [10, 20]:\n"
+                "\t\tx = i\n"
+                "\t\ty = j\n"
+                "after = i\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+
+    cleanup_program(graph, ast);
+}

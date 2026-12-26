@@ -35,5 +35,7 @@ Target* graph_create_target() {
     if (!target) exit(1);
     memset(target, 0, sizeof(Target));
 
+    target->deps = vector(sizeof(Target*), NULL, NULL);
+
     return target;
 }

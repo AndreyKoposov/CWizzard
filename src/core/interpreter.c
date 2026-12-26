@@ -87,7 +87,7 @@ Value _scope_get(char* name, size_t row, size_t col) {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         if (streq(var.name, name))
-            return var.value;
+            return _value_deepcopy(var.value);
     }
 
     return _value_create_error("Unknown variable", row, col);
@@ -405,7 +405,7 @@ Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
     Value res = _scope_get(var_name, ident->row, ident->col);
 
-    return _value_deepcopy(res);
+    return res;
 }
 
 Value _interpret_list(ANode* list) {
@@ -457,9 +457,12 @@ Value _interpret_call(ANode* node) {
 
 Value _interpret_field(ANode* node) {
     ANode* name = *(ANode**)vecat(node->node.dot.fields, 0);
-    ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
-
     Value res = _scope_get(name->node.string.value, node->row, node->col);
 
-    return _value_get_target(res.data.target, field);
+    if (vecsize(node->node.dot.fields) > 1) {
+        ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
+        return _value_get_target(res.data.target, field);
+    }
+    else
+        return res;
 }

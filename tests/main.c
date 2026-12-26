@@ -105,6 +105,12 @@ int main() {
     if (!CU_add_test(interpreterS, "#11", test_interpreter_lists_1)) cleanup();
     if (!CU_add_test(interpreterS, "#12", test_interpreter_exe_1)) cleanup();
     if (!CU_add_test(interpreterS, "#13", test_interpreter_fields_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#14", test_interpreter_increment_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#15", test_interpreter_increment_2)) cleanup();
+    if (!CU_add_test(interpreterS, "#16", test_interpreter_if_nested_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#17", test_interpreter_if_no_else_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#18", test_interpreter_for_number_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#19", test_interpreter_for_list_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();
