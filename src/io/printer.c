@@ -3,6 +3,13 @@
 #include "printer.h"
 
 
+Verbose mode = M_ERROR;
+
+void printer_set_mode(Verbose m) {
+    mode = m;
+}
+
 void printer_error(char* msg, size_t row, size_t col) {
-    printf("\033[31mERROR: \"%s\", at line %ld, col %ld\n|\nV\n\033[0m", msg, row, col);
+    if (mode != M_QUIET)
+        printf("\033[31mERROR: \"%s\", at line %ld, col %ld\n|\nV\n\033[0m", msg, row, col);
 }
