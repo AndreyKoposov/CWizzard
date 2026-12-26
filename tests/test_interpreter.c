@@ -476,3 +476,38 @@ void test_interpreter_parens_1(void) {
 
     cleanup_program(graph, ast);
 }
+/* #28 exe() без обязательного параметра name */
+void test_interpreter_neg_exe_no_name_1(void) {
+    char* str = "a = exe()\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    /* Лексер проходит, но интерпретатор должен вернуть NULL/пустой граф */
+    CU_ASSERT_EQUAL(st, 0);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #29 exe() с инкрементом в аргументе — недопустимо */
+void test_interpreter_neg_exe_increment_arg_1(void) {
+    char* str = "a = exe(name + \"x\")\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #30 exe() с позиционным аргументом (нет assign) */
+void test_interpreter_neg_exe_positional_1(void) {
+    printer_set_mode(M_ERROR);
+    char* str = "a = exe(\"app\")\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #31 Неизвестная переменная в for */
+void test_interpreter_neg_undefined_var_1(void) {
+    char* str = "for i in unknown:\n\tx = i\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}

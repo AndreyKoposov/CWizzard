@@ -7,7 +7,7 @@
 
 
 int main() {
-    char* data = reader_read_file("example.cwzrd");
+    char* data = reader_read_file("example.py");
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     
     clock_t start = clock();

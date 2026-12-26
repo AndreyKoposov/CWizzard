@@ -25,3 +25,7 @@ void test_interpreter_empty_program_1(void);
 void test_interpreter_conditions_1(void);
 void test_interpreter_field_increment_1(void);
 void test_interpreter_parens_1(void);
+void test_interpreter_neg_exe_no_name_1(void);
+void test_interpreter_neg_exe_increment_arg_1(void);
+void test_interpreter_neg_exe_positional_1(void);
+void test_interpreter_neg_undefined_var_1(void);

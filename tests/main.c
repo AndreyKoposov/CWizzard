@@ -119,6 +119,10 @@ int main() {
     if (!CU_add_test(interpreterS, "#25", test_interpreter_conditions_1)) cleanup();
     if (!CU_add_test(interpreterS, "#26", test_interpreter_field_increment_1)) cleanup();
     if (!CU_add_test(interpreterS, "#27", test_interpreter_parens_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#28", test_interpreter_neg_exe_no_name_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#29", test_interpreter_neg_exe_increment_arg_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#30", test_interpreter_neg_exe_positional_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#31", test_interpreter_neg_undefined_var_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();
