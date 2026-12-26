@@ -115,10 +115,10 @@ ANode* _simple_stmt() {
     Token* curr = _look_n(0);
     // pass
     if (curr->type == PASS) {
-        _eat_curr();
         ANode* node = ast_create(N_PASS);
         node->row = curr->row;
         node->col = curr->col;
+        _eat_curr();
 
         return node;
     }

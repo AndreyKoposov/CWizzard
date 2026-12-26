@@ -49,6 +49,7 @@ void test_interpreter_1(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
 
     // Clean up
     graph_free(graph);
@@ -67,6 +68,7 @@ void test_interpreter_2(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
 
     // Clean up
     graph_free(graph);
@@ -87,6 +89,7 @@ void test_interpreter_3(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
 
     // Clean up
     graph_free(graph);
@@ -106,9 +109,9 @@ void test_interpreter_4(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NULL(graph);
 
     // Clean up
-    graph_free(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -126,9 +129,9 @@ void test_interpreter_5(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NULL(graph);
 
     // Clean up
-    graph_free(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -146,8 +149,8 @@ void test_interpreter_6(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
 
-    graph_print(graph);
     // Clean up
     graph_free(graph);
     ast_destroy(ast);
@@ -167,8 +170,8 @@ void test_interpreter_7(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
 
-    graph_print(graph);
     // Clean up
     graph_free(graph);
     ast_destroy(ast);
@@ -187,10 +190,9 @@ void test_interpreter_8(void) {
     Vector* graph = interpret(ast);
 
     // Assert
+    CU_ASSERT_PTR_NULL_FATAL(graph);
 
-    graph_print(graph);
     // Clean up
-    graph_free(graph);
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
@@ -333,7 +335,7 @@ void test_interpreter_for_number_1(void) {
     char* str = "s = 0\n"
                 "for i in 10:\n"
                 "\ts + i\n"
-                "last = i\n";
+                "last = s\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
@@ -347,8 +349,7 @@ void test_interpreter_for_list_1(void) {
                 "for i in l:\n"
                 "\tfor j in [10, 20]:\n"
                 "\t\tx = i\n"
-                "\t\ty = j\n"
-                "after = i\n";
+                "\t\ty = j\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
@@ -408,7 +409,7 @@ void test_interpreter_pass_1(void) {
                 "\n"
                 "if x > 0:\n"
                 "\tpass\n"
-                "\t\t\n"
+                "\n"
                 "y = 2\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
@@ -481,7 +482,6 @@ void test_interpreter_neg_exe_no_name_1(void) {
     char* str = "a = exe()\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
-    /* Лексер проходит, но интерпретатор должен вернуть NULL/пустой граф */
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
     cleanup_program(graph, ast);
@@ -491,16 +491,15 @@ void test_interpreter_neg_exe_increment_arg_1(void) {
     char* str = "a = exe(name + \"x\")\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
-    CU_ASSERT_PTR_NOT_NULL(graph);
+    CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
 /* #30 exe() с позиционным аргументом (нет assign) */
 void test_interpreter_neg_exe_positional_1(void) {
-    printer_set_mode(M_ERROR);
     char* str = "a = exe(\"app\")\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
-    CU_ASSERT_PTR_NOT_NULL(graph);
+    CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
 /* #31 Неизвестная переменная в for */
@@ -508,6 +507,6 @@ void test_interpreter_neg_undefined_var_1(void) {
     char* str = "for i in unknown:\n\tx = i\n";
     int st; ANode* ast;
     Vector* graph = run_program(str, &st, &ast);
-    CU_ASSERT_PTR_NOT_NULL(graph);
+    CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }

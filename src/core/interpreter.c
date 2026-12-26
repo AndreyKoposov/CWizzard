@@ -16,6 +16,7 @@
 
 Vector* scope = NULL;
 Vector* graph = NULL;
+bool success = true;
 
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
@@ -119,8 +120,10 @@ void _scope_delete(Vector* fields) {
 }
 // returns true, if there is no error
 bool _try_handle_parse_error(ANode* error) {
-    if (error->type == N_ERROR)
+    if (error->type == N_ERROR) {
         printer_error(error->node.error.msg, error->row, error->col);
+        success = false;
+    }
     
     return error->type != N_ERROR;
 }
@@ -129,6 +132,7 @@ bool _try_handle_runtime_error(Value error) {
     if (error.type == V_ERROR) {
         printer_error(error.data.error.msg, error.data.error.row, error.data.error.col);
         _value_free(error);
+        success = false;
     }
 
     return error.type != V_ERROR;
@@ -141,6 +145,7 @@ Vector* interpret(ANode* head) {
     // Context
     scope = vector(sizeof(Var), NULL, NULL);
     graph = vector(sizeof(Target), NULL, NULL);
+    success = true;
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
@@ -151,7 +156,11 @@ Vector* interpret(ANode* head) {
     _scope_free();
     destroy_helpers();
 
-    return graph;
+    if (success)
+        return graph;
+    
+    graph_free(graph);
+    return NULL;
 }
 
 void _interpret_stmt(ANode* node) {
