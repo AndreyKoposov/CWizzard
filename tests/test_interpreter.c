@@ -10,7 +10,6 @@
 // Basic
 void test_interpreter_1(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "x = -3 + 3 + 2\nstr = \"test_string\"\ny = x + 1\n"
                 "l = [1, x, y, (3+7), [3, 5]]\napp = exe(name=\"appname\")"
                 "app.name = \"anothername\"\nz = 3 / 3 - 7 * 8\nconcat = \"str1\" + \"str2\""
@@ -34,7 +33,6 @@ void test_interpreter_1(void) {
 // if
 void test_interpreter_2(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "a = 2\nb = 3\nif a > b:\n\tapp = exe(name=\"newapp\")\nelse:\n\tapp = exe(name=\"another name\")\n";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
@@ -54,7 +52,6 @@ void test_interpreter_2(void) {
 // for + list sum
 void test_interpreter_3(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "list1 = [1,2]\nlist1 = [3,4]\nstr1 = \"hello\"\nstr1 = \"world\""
                 "app = exe(name=\"app1\")\nlib = exe(name=\"app2\")\n"
                 "\nsum = [1,2,[8,9]] + [4,5,[7]]\nfor i in 5:\n\tb = i";
@@ -76,7 +73,6 @@ void test_interpreter_3(void) {
 // deep copies
 void test_interpreter_4(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "list1 = [1,2,3]\nlist2 = list1\nlist2 = list2 + [4,5,6]\nlist3 = list1\n"
                 "list4 = [9, 0, 10, list1, \"element\"]\nfor el in list4:\n\tb = el\ntest = el";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -97,7 +93,6 @@ void test_interpreter_4(void) {
 // errors
 void test_interpreter_5(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "x = 3\nx = 37 and \"string\"\nt = \ng = $\nvar = "
                 "(3 + 8\t\n = 4)\nfor a in 5\n\tc = 7\nif a == :\n\tc = 17\n";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -119,7 +114,6 @@ void test_interpreter_5(void) {
 // deps
 void test_interpreter_6(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "lib1 = exe(name=\"lib1\")\nlib2 = exe(name=\"lib2\")\napp = exe(name=\"app\")\napp.deps = [lib1, lib2]"
                 "\nnewapp = exe(\nname=\"newname\",\ndeps=[lib1, lib2]\n)";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -142,7 +136,6 @@ void test_interpreter_6(void) {
 // field as expr
 void test_interpreter_7(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "lib = exe(name=\"lib_name\")\nname = lib.name + \"postfix\"\nlist = lib.deps + [1, 2, 3]\n"
                 "lib.name = lib.name + \"_1\"\nanother_lib = lib";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -165,8 +158,7 @@ void test_interpreter_7(void) {
 // increment
 void test_interpreter_8(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
-    char* str = "app = exe(name=\"app1\")\napp.name + \"test\"\nvar = app.name";
+    char* str = "app = exe(name=\"app1\")\napp.name + \"test\"\nvar = app.name\nnew_lib = exe(name+\"text\")";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     int status = lexer_parse(str, tokens);
     if (status != 0) CU_FAIL_FATAL();

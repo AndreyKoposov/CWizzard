@@ -6,6 +6,7 @@
 #include "test_lexer.h"
 #include "test_parser.h"
 #include "test_interpreter.h"
+#include "printer.h"
 
 
 CU_ErrorCode cleanup() {
@@ -29,6 +30,8 @@ int main() {
     if (parserS == NULL) cleanup();
     interpreterS = CU_add_suite("Interpreter", NULL, NULL);
     if (interpreterS == NULL) cleanup();
+
+    printer_set_mode(M_QUIET);
 
     if (!CU_add_test(lexerS, "#1", test_1)) cleanup();
     if (!CU_add_test(lexerS, "#2", test_2)) cleanup();

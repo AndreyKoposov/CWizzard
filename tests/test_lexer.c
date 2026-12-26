@@ -300,7 +300,6 @@ void test_5(void) {
 // Error
 void test_6(void) {
     // Arrange
-    printer_set_mode(M_QUIET);
     char* str = "app = exe\n@";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
 
@@ -929,7 +928,6 @@ void test_24(void) {
 }
 // Unknown character
 void test_25(void) {
-    printer_set_mode(M_QUIET);
     int status;
     Vector* tokens = lex("app = 1\nlib @ 2", &status);
 

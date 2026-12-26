@@ -511,6 +511,12 @@ Vector* _args() {
     Token* curr = _look_n(0);
     if (curr->type == R_BRACKET_R)
         return args;
+    // Check for assignment
+    if (curr->type != IDENT || _look_n(1)->type != ASSIGN) {
+        ANode* error = ast_create_error(curr, "Expected argument");
+        vecpush(args, &error);
+        return args;
+    }
     // assign
     ANode* arg = _assign();
     vecpush(args, &arg);

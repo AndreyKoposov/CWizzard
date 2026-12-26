@@ -432,6 +432,11 @@ Value _interpret_call(ANode* node) {
     for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
         ANode* assign = *(ANode**)vecat(node->node.call.args, i);
 
+        if (assign->type != N_ASSIGN) {
+            vecdes(call_args);
+            return _value_create_error(assign->node.error.msg, assign->row, assign->col);
+        }
+
         Arg call_arg = {0};
         call_arg.field = assign->node.assign.name->node.dot.fields;
         call_arg.value = _interpret_expr(assign->node.assign.value);
