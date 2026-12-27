@@ -5,6 +5,62 @@
 #include "value.h"
 
 
+typedef enum node_color {
+    WHITE, GRAY, BLACK
+} NodeColor;
+
+typedef struct colored_node {
+    Target* t;
+    NodeColor c;
+    Vector* deps;
+} ColoredNode;
+
+char* colors;
+Vector* stack;
+
+bool _dfs(Target* v) {
+    colors[v->id] = GRAY;
+    vecpush(stack, &v);
+
+    for (size_t i = 0; i < vecsize(v->deps); i++) {
+        Target* u = *(Target**)vecat(v->deps, i);
+
+        if (colors[u->id] == GRAY) {
+            return false;
+        }
+        if (colors[u->id] == WHITE) {
+            if (!_dfs(u)) return false;
+        }
+    }
+
+    vecpop(stack, NULL);
+    colors[v->id] = BLACK;
+
+    return true;
+}
+
+bool _find_cycle(Vector* graph) {
+    colors = malloc(vecsize(graph));
+    if (!colors) exit(1);
+    memset(colors, 0, vecsize(graph));
+
+    stack = vector(sizeof(Target*), NULL, NULL);
+
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* v = *(Target**)vecat(graph, i);
+        if (!_dfs(v)) {
+            free(colors);
+            vecdes(stack);
+            return false;
+        }
+    }
+
+    free(colors);
+    vecdes(stack);
+
+    return true;
+}
+
 void graph_print(Vector* graph) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* t = *(Target**)vecat(graph, i);
@@ -38,4 +94,11 @@ Target* graph_create_target() {
     target->deps = vector(sizeof(Target*), NULL, NULL);
 
     return target;
+}
+
+int graph_validate(Vector* graph) {
+    if (!_find_cycle(graph))
+        return -1;
+    else
+        return 0;
 }

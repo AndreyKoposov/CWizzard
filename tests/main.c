@@ -6,6 +6,7 @@
 #include "test_lexer.h"
 #include "test_parser.h"
 #include "test_interpreter.h"
+#include "test_graph.h"
 #include "printer.h"
 
 
@@ -18,6 +19,7 @@ int main() {
     CU_pSuite lexerS = NULL;
     CU_pSuite parserS = NULL;
     CU_pSuite interpreterS = NULL;
+    CU_pSuite graphS = NULL;
 
     int parser_file = open("parser.txt", O_CREAT | O_TRUNC);
     close(parser_file);
@@ -30,6 +32,8 @@ int main() {
     if (parserS == NULL) cleanup();
     interpreterS = CU_add_suite("Interpreter", NULL, NULL);
     if (interpreterS == NULL) cleanup();
+    graphS = CU_add_suite("Graph", NULL, NULL);
+    if (graphS == NULL) cleanup();
 
     printer_set_mode(M_QUIET);
 
@@ -132,6 +136,10 @@ int main() {
     if (!CU_add_test(interpreterS, "#38", test_interpreter_neg_syntax_trailing_comma_list_1)) cleanup();
     if (!CU_add_test(interpreterS, "#39", test_interpreter_neg_syntax_trailing_comma_args_1)) cleanup();
     if (!CU_add_test(interpreterS, "#40", test_interpreter_neg_syntax_empty_list_elem_1)) cleanup();
+
+    if (!CU_add_test(graphS, "#1", test_graph_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#3", test_graph_long_cycle)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

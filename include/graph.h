@@ -33,6 +33,7 @@ typedef struct Target {
 void graph_print(Vector* graph);
 void graph_free(Vector* graph);
 Target* graph_create_target();
+int graph_validate(Vector* graph);
 
 
 #endif

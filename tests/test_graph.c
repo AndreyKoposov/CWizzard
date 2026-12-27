@@ -1,0 +1,71 @@
+#include <CUnit/Basic.h>
+#include "cstructsv2/structs/vector.h"
+
+#include "parser.h"
+#include "lexer.h"
+#include "interpreter.h"
+#include "printer.h"
+#include "graph.h"
+
+
+void test_graph_cycle(void) {
+    // Arrange
+    char* str = "app1 = exe(name=\"app1\")\napp2 = exe(name=\"app2\")\napp1.deps = [app2]\napp2.deps = [app1]";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+    Vector* graph = interpret(ast);
+
+    // Act
+    int status = graph_validate(graph);
+
+    // Assert
+    CU_ASSERT_EQUAL(status, -1);
+
+    // Clean up
+    graph_free(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+void test_graph_no_cycle(void) {
+    // Arrange
+    char* str = "app1 = exe(name=\"app1\")\napp2 = exe(name=\"app2\")\napp1.deps = [app2]";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+    Vector* graph = interpret(ast);
+
+    // Act
+    int status = graph_validate(graph);
+
+    // Assert
+    CU_ASSERT_EQUAL(status, 0);
+
+    // Clean up
+    graph_free(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
+void test_graph_long_cycle(void) {
+    // Arrange
+    char* str = "app4 = exe(name=\"app4\")\n"
+                "app3 = exe(name=\"app3\", deps=[app4])\n"
+                "app2 = exe(name=\"app2\", deps=[app3])\n"
+                "app1 = exe(name=\"app1\", deps=[app2])\n"
+                "app4.deps = [app1]";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+    Vector* graph = interpret(ast);
+
+    // Act
+    int status = graph_validate(graph);
+
+    // Assert
+    CU_ASSERT_EQUAL(status, -1);
+
+    // Clean up
+    graph_free(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}

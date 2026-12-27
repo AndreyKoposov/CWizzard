@@ -17,6 +17,7 @@
 Vector* scope = NULL;
 Vector* graph = NULL;
 bool success = true;
+int node_counter = 0;
 
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
@@ -83,11 +84,11 @@ void _scope_set(Vector* fields, Value val) {
 
     // Add node to graph
     if (val.type == V_TARGET) {
-        // Check for target reassignement
-        if (_graph_contains(val.data.target))
-            printer_error("Target reassign detected", node->row, node->col);
-        else
+        // Check for duplicates
+        if (!_graph_contains(val.data.target)) {
             vecpush(graph, &val.data.target);
+            val.data.target->id = node_counter++;
+        }
     }
 }
 
@@ -154,6 +155,7 @@ Vector* interpret(ANode* head) {
     scope = vector(sizeof(Var), NULL, NULL);
     graph = vector(sizeof(Target), NULL, NULL);
     success = true;
+    node_counter = 0;
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
