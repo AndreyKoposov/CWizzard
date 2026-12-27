@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <cstructsv2/structs/hashmap.h>
+
 #include "graph.h"
 #include "value.h"
 #include "printer.h"
@@ -84,6 +86,40 @@ bool _has_no_cycle(Vector* graph) {
     return true;
 }
 
+bool _not_null(Vector* graph) {
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* v = *(Target**)vecat(graph, i);
+        if (v == NULL) {
+            printer_validation_error("Invalid target");
+            return false;
+        }
+    }
+    return true;
+}
+
+bool _has_duplicates(Vector* graph) {
+    Vector* names = vector(sizeof(char*), comparator_string, NULL);
+
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        Target* v = *(Target**)vecat(graph, i);
+        vecpush(names, &v->name);
+    }
+
+    vecsort(names);
+    
+    char* prev = NULL;
+    for (size_t i = 0; i < vecsize(names); i++) {
+        char* next = *(char**)vecat(names, i);
+        if (prev && strcmp(prev, next) == 0) {
+            vecdes(names);
+            return true;
+        }
+        prev = next;
+    }
+    vecdes(names);
+    return false;
+}
+
 void graph_print(Vector* graph) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* t = *(Target**)vecat(graph, i);
@@ -120,8 +156,12 @@ Target* graph_create_target() {
 }
 
 int graph_validate(Vector* graph) {
-    if (_has_no_cycle(graph))
-        return 0;
-    else
+    if (!_not_null(graph))
         return -1;
+    if (!_has_no_cycle(graph))
+        return -1;
+    if (_has_duplicates(graph))
+        return -1;
+
+    return 0;
 }

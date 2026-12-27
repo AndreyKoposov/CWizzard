@@ -140,6 +140,7 @@ int main() {
     if (!CU_add_test(graphS, "#1", test_graph_cycle)) cleanup();
     if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();
     if (!CU_add_test(graphS, "#3", test_graph_long_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#4", test_graph_duplicates)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

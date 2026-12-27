@@ -69,3 +69,23 @@ void test_graph_long_cycle(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
+void test_graph_duplicates(void) {
+    // Arrange
+    char* str = "app1 = exe(name=\"app1\")\n"
+                "app2 = exe(name=\"app1\")\n";
+    Vector* tokens = vector(sizeof(Token), NULL, NULL);
+    lexer_parse(str, tokens);
+    ANode* ast = parser_parse(tokens);
+    Vector* graph = interpret(ast);
+
+    // Act
+    int status = graph_validate(graph);
+
+    // Assert
+    CU_ASSERT_EQUAL(status, -1);
+
+    // Clean up
+    graph_free(graph);
+    ast_destroy(ast);
+    lexer_destroy_tokens(tokens);
+}
