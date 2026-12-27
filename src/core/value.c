@@ -47,7 +47,7 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     if (strcmp(name, "name") == 0) {
         if (val.type != V_STRING) {
             _value_free(val);
-            printer_error("Expected string", field->row, field->col);
+            printer_syntax_error("Expected string", field->row, field->col);
             return;
         }
 
@@ -58,7 +58,7 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     else if (strcmp(name, "deps") == 0) {
         if (val.type != V_LIST) {
             _value_free(val);
-            printer_error("Expected list", field->row, field->col);
+            printer_syntax_error("Expected list", field->row, field->col);
             return;
         }
 
@@ -70,7 +70,7 @@ void _value_set_target(Target* target, ANode* field, Value val) {
             Value t = *(Value*)vecat(val.data.list, i);
 
             if (t.type != V_TARGET) {
-                printer_error("Expected target in deps", field->row, field->col);
+                printer_syntax_error("Expected target in deps", field->row, field->col);
                 continue;
             }
 

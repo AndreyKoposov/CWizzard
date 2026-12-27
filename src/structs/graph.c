@@ -3,6 +3,7 @@
 
 #include "graph.h"
 #include "value.h"
+#include "printer.h"
 
 
 typedef enum node_color {
@@ -18,6 +19,27 @@ typedef struct colored_node {
 char* colors;
 Vector* stack;
 
+void _print_cycle(Target* end) {
+    size_t max_len = 32*(vecsize(stack)+1) + 1;
+    char* buffer = malloc(max_len);
+    if (!buffer) exit(1);
+
+    int total = 0;
+    total += snprintf(buffer+total, max_len-total, "Cycle detected: ");
+    for (size_t i = 0; i < vecsize(stack); i++) {
+        Target* v = *(Target**)vecat(stack, i);
+        if (i == 0)
+            total += snprintf(buffer+total, max_len-total, "%s", v->name);
+        else
+            total += snprintf(buffer+total, max_len-total, " --> %s", v->name);
+    }
+    snprintf(buffer+total, max_len-total, " --> %s", end->name);
+
+    printer_validation_error(buffer);
+
+    free(buffer);
+}
+
 bool _dfs(Target* v) {
     colors[v->id] = GRAY;
     vecpush(stack, &v);
@@ -26,6 +48,7 @@ bool _dfs(Target* v) {
         Target* u = *(Target**)vecat(v->deps, i);
 
         if (colors[u->id] == GRAY) {
+            _print_cycle(u);
             return false;
         }
         if (colors[u->id] == WHITE) {
@@ -39,7 +62,7 @@ bool _dfs(Target* v) {
     return true;
 }
 
-bool _find_cycle(Vector* graph) {
+bool _has_no_cycle(Vector* graph) {
     colors = malloc(vecsize(graph));
     if (!colors) exit(1);
     memset(colors, 0, vecsize(graph));
@@ -97,8 +120,8 @@ Target* graph_create_target() {
 }
 
 int graph_validate(Vector* graph) {
-    if (!_find_cycle(graph))
-        return -1;
-    else
+    if (_has_no_cycle(graph))
         return 0;
+    else
+        return -1;
 }

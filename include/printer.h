@@ -9,7 +9,8 @@ typedef enum verbose {
 } Verbose;
 
 void printer_set_mode(Verbose);
-void printer_error(char* msg, size_t row, size_t col);
+void printer_syntax_error(char* msg, size_t row, size_t col);
+void printer_validation_error(char* msg);
 
 
 #endif

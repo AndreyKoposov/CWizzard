@@ -215,7 +215,7 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // Unexpected token
         else {
-            printer_error("Unexpected token", row, token_start-offset+1);
+            printer_syntax_error("Unexpected token", row, token_start-offset+1);
             type = ERROR;
         }
 

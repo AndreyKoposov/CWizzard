@@ -35,7 +35,7 @@ Value _interpret_field(ANode* field);
 
 void _raise_error(char* msg, size_t row, size_t col) {
     success = false;
-    printer_error(msg, row, col);
+    printer_syntax_error(msg, row, col);
 }
 
 bool _graph_contains(Target* target) {
@@ -130,7 +130,7 @@ void _scope_delete(Vector* fields) {
 // returns true, if there is no error
 bool _try_handle_parse_error(ANode* error) {
     if (error->type == N_ERROR) {
-        printer_error(error->node.error.msg, error->row, error->col);
+        printer_syntax_error(error->node.error.msg, error->row, error->col);
         success = false;
     }
     
@@ -139,7 +139,7 @@ bool _try_handle_parse_error(ANode* error) {
 // returns true, if there is no error
 bool _try_handle_runtime_error(Value error) {
     if (error.type == V_ERROR) {
-        printer_error(error.data.error.msg, error.data.error.row, error.data.error.col);
+        printer_syntax_error(error.data.error.msg, error.data.error.row, error.data.error.col);
         _value_free(error);
         success = false;
     }
