@@ -123,6 +123,12 @@ int main() {
     if (!CU_add_test(interpreterS, "#29", test_interpreter_neg_exe_increment_arg_1)) cleanup();
     if (!CU_add_test(interpreterS, "#30", test_interpreter_neg_exe_positional_1)) cleanup();
     if (!CU_add_test(interpreterS, "#31", test_interpreter_neg_undefined_var_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#32", test_interpreter_neg_field_on_scalar_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#33", test_interpreter_neg_field_assign_scalar_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#34", test_interpreter_neg_syntax_if_empty_body_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#35", test_interpreter_neg_syntax_for_no_in_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#36", test_interpreter_neg_syntax_orphan_else_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#37", test_interpreter_neg_syntax_unclosed_list_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

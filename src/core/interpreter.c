@@ -32,6 +32,11 @@ Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
 Value _interpret_field(ANode* field);
 
+void _raise_error(char* msg, size_t row, size_t col) {
+    success = false;
+    printer_error(msg, row, col);
+}
+
 bool _graph_contains(Target* target) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* t = *(Target**)vecat(graph, i);
@@ -61,8 +66,14 @@ void _scope_set(Vector* fields, Value val) {
             }
             // если нет - присваиваем значение как есть
             else {
-                _value_free(var->value);
-                var->value = val;
+                if (vecsize(fields) > 1) {
+                    _raise_error("Var has no field", node->row, node->col);
+                    _value_free(val);
+                }
+                else {
+                    _value_free(var->value);
+                    var->value = val;
+                }
             }
             return;
         }
@@ -469,6 +480,9 @@ Value _interpret_field(ANode* node) {
     Value res = _scope_get(name->node.string.value, node->row, node->col);
 
     if (vecsize(node->node.dot.fields) > 1) {
+        if (res.type != V_TARGET)
+            return _value_create_error("Var has no field", node->row, node->col);
+
         ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
         return _value_get_target(res.data.target, field);
     }

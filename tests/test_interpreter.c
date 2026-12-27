@@ -510,3 +510,53 @@ void test_interpreter_neg_undefined_var_1(void) {
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
+/* #32 Обращение к полю у не-exe объекта (число/строка) */
+void test_interpreter_neg_field_on_scalar_1(void) {
+    char* str = "x = 5\n"
+                "y = x.name\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #33 Присвоение поля у не-exe объекта */
+void test_interpreter_neg_field_assign_scalar_1(void) {
+    char* str = "s = \"str\"\n"
+                "s.name = \"x\"\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #34 Синтаксис: отсутствует тело if (только заголовок) */
+void test_interpreter_neg_syntax_if_empty_body_1(void) {
+    char* str = "if 1 > 0:\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #35 Синтаксис: отсутствует IN у for */
+void test_interpreter_neg_syntax_for_no_in_1(void) {
+    char* str = "for i [1, 2]:\n\tx = i\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #36 Синтаксис: ELSE без предшествующего IF */
+void test_interpreter_neg_syntax_orphan_else_1(void) {
+    char* str = "else:\n\tx = 1\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #37 Синтаксис: незакрытый список */
+void test_interpreter_neg_syntax_unclosed_list_1(void) {
+    char* str = "l = [1, 2, 3\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
