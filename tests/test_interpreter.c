@@ -560,3 +560,27 @@ void test_interpreter_neg_syntax_unclosed_list_1(void) {
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
+/* #38 Синтаксис: висящая запятая в списке (по грамматике недопустима) */
+void test_interpreter_neg_syntax_trailing_comma_list_1(void) {
+    char* str = "l = [1, 2, ]\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #39 Синтаксис: висящая запятая в аргументах */
+void test_interpreter_neg_syntax_trailing_comma_args_1(void) {
+    char* str = "a = exe(name=\"x\",)\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #40 Негативный: пустой аргумент в списке */
+void test_interpreter_neg_syntax_empty_list_elem_1(void) {
+    char* str = "l = [1, , 2]\n";
+    int st; ANode* ast;
+    Vector* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NULL(graph);
+    cleanup_program(graph, ast);
+}

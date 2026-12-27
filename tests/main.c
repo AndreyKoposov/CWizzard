@@ -129,6 +129,9 @@ int main() {
     if (!CU_add_test(interpreterS, "#35", test_interpreter_neg_syntax_for_no_in_1)) cleanup();
     if (!CU_add_test(interpreterS, "#36", test_interpreter_neg_syntax_orphan_else_1)) cleanup();
     if (!CU_add_test(interpreterS, "#37", test_interpreter_neg_syntax_unclosed_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#38", test_interpreter_neg_syntax_trailing_comma_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#39", test_interpreter_neg_syntax_trailing_comma_args_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#40", test_interpreter_neg_syntax_empty_list_elem_1)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

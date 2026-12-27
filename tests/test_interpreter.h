@@ -35,3 +35,6 @@ void test_interpreter_neg_syntax_if_empty_body_1(void);
 void test_interpreter_neg_syntax_for_no_in_1(void);
 void test_interpreter_neg_syntax_orphan_else_1(void);
 void test_interpreter_neg_syntax_unclosed_list_1(void);
+void test_interpreter_neg_syntax_trailing_comma_list_1(void);
+void test_interpreter_neg_syntax_trailing_comma_args_1(void);
+void test_interpreter_neg_syntax_empty_list_elem_1(void);

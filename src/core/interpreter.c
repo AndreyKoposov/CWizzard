@@ -434,6 +434,12 @@ Value _interpret_list(ANode* list) {
     for (size_t i = 0; i < vecsize(list->node.list.elements); i++) {
         ANode** el = vecat(list->node.list.elements, i);
         Value el_val = _interpret_expr(*el);
+
+        if ((*el)->type == N_ERROR) {
+            vecdes(elements);
+            return el_val;
+        }    
+        
         vecpush(elements, &el_val);
     }
 
