@@ -50,10 +50,6 @@ void _scope_set(Vector* fields, Value val) {
     // extract first field
     ANode* node = *(ANode**)vecat(fields, 0);
     char* name = node->node.ident.value;
-    // debug
-    printf("\n%s = ", name);
-    _value_print(val);
-    printf("\n");
     // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var* var = (Var*)vecat(scope, i);
@@ -66,6 +62,7 @@ void _scope_set(Vector* fields, Value val) {
             }
             // если нет - присваиваем значение как есть
             else {
+                // Проверяем, что для переменной не указаны поля
                 if (vecsize(fields) > 1) {
                     _raise_error("Var has no field", node->row, node->col);
                     _value_free(val);
@@ -435,6 +432,7 @@ Value _interpret_list(ANode* list) {
         ANode** el = vecat(list->node.list.elements, i);
         Value el_val = _interpret_expr(*el);
 
+        // проверяем, что элемент списка - не ошибка
         if ((*el)->type == N_ERROR) {
             vecdes(elements);
             return el_val;
@@ -458,6 +456,7 @@ Value _interpret_call(ANode* node) {
     for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
         ANode* assign = *(ANode**)vecat(node->node.call.args, i);
 
+        // если в аргументе не присваиание - бросаем ошибку
         if (assign->type != N_ASSIGN) {
             vecdes(call_args);
             return _value_create_error(assign->node.error.msg, assign->row, assign->col);
@@ -485,7 +484,9 @@ Value _interpret_field(ANode* node) {
     ANode* name = *(ANode**)vecat(node->node.dot.fields, 0);
     Value res = _scope_get(name->node.string.value, node->row, node->col);
 
+    // если есть поле - значит target
     if (vecsize(node->node.dot.fields) > 1) {
+        // если все же не target, бросаем ошибку
         if (res.type != V_TARGET)
             return _value_create_error("Var has no field", node->row, node->col);
 
