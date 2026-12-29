@@ -23,11 +23,8 @@ void test_resolver_sources(void) {
 
     // Assert
     CU_ASSERT_EQUAL(status, 0);
-    Target* t = *(Target**)vecat(graph, 0);
-    for (size_t i = 0; i < vecsize(t->inputs); i++) {
-        char* input = *(char**)vecat(t->inputs, i);
-        printf("\n%s, ", input);
-    }
+    CU_ASSERT_EQUAL(vecsize(graph), 5);
+    graph_print(graph);
 
     // Clean up
     graph_free(graph);
