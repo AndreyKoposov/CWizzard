@@ -15,7 +15,7 @@ typedef union {
 } NodeSpecific;
 
 typedef enum target_kind {
-    OBJECT, EXE, STATIC_LIB, DYNAMIC_LIB
+    OBJ, EXE, S_LIB, D_LIB, CMD, TEST
 } TKind;
 
 typedef struct Target {

@@ -14,6 +14,8 @@ Target* _create_object_target(char* source, char* target) {
     Target* t = graph_create_target();
     
     t->name = strdup(target);
+    t->kind = OBJ;
+
     vecpush(t->inputs, &source);
     vecpush(t->outputs, &target);
 
@@ -80,12 +82,12 @@ int _resolve_target(Vector* graph, Target* t) {
         strcpy(bin_name, t->name);
         vecpush(t->outputs, &bin_name);
     }
-    if (t->kind == STATIC_LIB) {
+    if (t->kind == S_LIB) {
         char bin_name[PATH_MAX] = {0};
         snprintf(bin_name, PATH_MAX, "%s.a", t->name);
         vecpush(t->outputs, &bin_name);
     }
-    if (t->kind == DYNAMIC_LIB) {
+    if (t->kind == D_LIB) {
         char bin_name[PATH_MAX] = {0};
         snprintf(bin_name, PATH_MAX, "%s.so", t->name);
         vecpush(t->outputs, &bin_name);
