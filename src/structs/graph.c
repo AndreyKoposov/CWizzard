@@ -159,6 +159,18 @@ void graph_free(Vector* graph) {
             free(output);
         }
         if (t->outputs) vecdes(t->outputs);
+        // includes
+        for (size_t j = 0; j < vecsize(t->includes); j++) {
+            char* include = *(char**)vecat(t->includes, j);
+            free(include);
+        }
+        if (t->includes) vecdes(t->includes);
+        // cflags
+        for (size_t j = 0; j < vecsize(t->cflags); j++) {
+            char* cflag = *(char**)vecat(t->cflags, j);
+            free(cflag);
+        }
+        if (t->cflags) vecdes(t->cflags);
 
         free(t);
     }
@@ -175,6 +187,8 @@ Target* graph_create_target() {
     target->sources = vector(sizeof(char*), NULL, NULL);
     target->inputs = vector(sizeof(char*), NULL, NULL);
     target->outputs = vector(sizeof(char*), NULL, NULL);
+    target->includes = vector(sizeof(char*), NULL, NULL);
+    target->cflags = vector(sizeof(char*), NULL, NULL);
 
     return target;
 }

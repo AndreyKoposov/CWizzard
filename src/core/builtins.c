@@ -9,6 +9,7 @@ Vector* whitelist = NULL;
 
 Value _exe_helper(Vector* args) {
     Value value = _value_create_target();
+    value.data.target->kind = EXE;
 
     // SETUP
 

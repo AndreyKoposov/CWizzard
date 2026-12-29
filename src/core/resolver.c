@@ -75,8 +75,21 @@ int _resolve_target(Vector* graph, Target* t) {
             return -1;
     }
 
-    char* bin_name = strdup(t->name);
-    vecpush(t->outputs, &bin_name);
+    if (t->kind == EXE) {
+        char* bin_name = strdup(t->name);
+        strcpy(bin_name, t->name);
+        vecpush(t->outputs, &bin_name);
+    }
+    if (t->kind == STATIC_LIB) {
+        char bin_name[PATH_MAX] = {0};
+        snprintf(bin_name, PATH_MAX, "%s.a", t->name);
+        vecpush(t->outputs, &bin_name);
+    }
+    if (t->kind == DYNAMIC_LIB) {
+        char bin_name[PATH_MAX] = {0};
+        snprintf(bin_name, PATH_MAX, "%s.so", t->name);
+        vecpush(t->outputs, &bin_name);
+    }
 
     return 0;
 }

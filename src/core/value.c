@@ -9,6 +9,37 @@
 #include "printer.h"
 
 
+void _set_list_of_string_field(Vector* strings, Vector* list, size_t row, size_t col) {
+    veccle(strings);
+
+    for (size_t i = 0; i < vecsize(list); i++) {
+        Value v = *(Value*)vecat(list, i);
+
+        if (v.type != V_STRING) {
+            printer_syntax_error("Expected string in sources", row, col);
+            continue;
+        }
+
+        Value copy = _value_deepcopy(v);
+        vecpush(strings, &copy.data.str);
+    }
+}
+
+void _set_list_of_targets_field(Vector* targets, Vector* list, size_t row, size_t col) {
+    veccle(targets);
+
+    for (size_t i = 0; i < vecsize(list); i++) {
+        Value t = *(Value*)vecat(list, i);
+
+        if (t.type != V_TARGET) {
+            printer_syntax_error("Expected target in deps", row, col);
+            continue;
+        }
+
+        vecpush(targets, &t.data.target);
+    }
+}
+
 void _value_print(Value value) {
     if (value.type == V_NUMBER)
         printf("%d", value.data.num);
@@ -47,7 +78,7 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     if (strcmp(name, "name") == 0) {
         if (val.type != V_STRING) {
             _value_free(val);
-            printer_syntax_error("Expected string", field->row, field->col);
+            printer_syntax_error("Expected string for field \"name\"", field->row, field->col);
             return;
         }
 
@@ -58,48 +89,44 @@ void _value_set_target(Target* target, ANode* field, Value val) {
     else if (strcmp(name, "deps") == 0) {
         if (val.type != V_LIST) {
             _value_free(val);
-            printer_syntax_error("Expected list", field->row, field->col);
+            printer_syntax_error("Expected list for field \"deps\"", field->row, field->col);
             return;
         }
 
-        if (target->deps)
-            vecdes(target->deps);
-
-        target->deps = vector(sizeof(Target*), NULL, NULL);
-        for (size_t i = 0; i < vecsize(val.data.list); i++) {
-            Value t = *(Value*)vecat(val.data.list, i);
-
-            if (t.type != V_TARGET) {
-                printer_syntax_error("Expected target in deps", field->row, field->col);
-                continue;
-            }
-
-            vecpush(target->deps, &t.data.target);
-        }
+        _set_list_of_targets_field(target->deps, val.data.list, field->row, field->col);
 
         _value_free(val);
     }
     else if (strcmp(name, "sources") == 0) {
         if (val.type != V_LIST) {
             _value_free(val);
-            printer_syntax_error("Expected list", field->row, field->col);
+            printer_syntax_error("Expected list for field \"sources\"", field->row, field->col);
             return;
         }
 
-        if (target->sources)
-            veccle(target->sources);
+        _set_list_of_string_field(target->sources, val.data.list, field->row, field->col);
 
-        for (size_t i = 0; i < vecsize(val.data.list); i++) {
-            Value t = *(Value*)vecat(val.data.list, i);
-
-            if (t.type != V_STRING) {
-                printer_syntax_error("Expected string in sources", field->row, field->col);
-                continue;
-            }
-
-            Value copy = _value_deepcopy(t);
-            vecpush(target->sources, &copy.data.str);
+        _value_free(val);
+    }
+    else if (strcmp(name, "includes") == 0) {
+        if (val.type != V_LIST) {
+            _value_free(val);
+            printer_syntax_error("Expected list for field \"includes\"", field->row, field->col);
+            return;
         }
+
+        _set_list_of_string_field(target->includes, val.data.list, field->row, field->col);
+
+        _value_free(val);
+    }
+    else if (strcmp(name, "cflags") == 0) {
+        if (val.type != V_LIST) {
+            _value_free(val);
+            printer_syntax_error("Expected list for field \"cflags\"", field->row, field->col);
+            return;
+        }
+
+        _set_list_of_string_field(target->cflags, val.data.list, field->row, field->col);
 
         _value_free(val);
     }

@@ -14,9 +14,14 @@ typedef union {
     struct { Vector* argv; char *run; } command;
 } NodeSpecific;
 
+typedef enum target_kind {
+    OBJECT, EXE, STATIC_LIB, DYNAMIC_LIB
+} TKind;
+
 typedef struct Target {
     int id;
     char* name;
+    TKind kind;
     Vector* sources;        // char*
     Vector* extra;          // char*
     Vector* includes;       // char*

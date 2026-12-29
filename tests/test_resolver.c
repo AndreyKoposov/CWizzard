@@ -12,7 +12,12 @@
 
 void test_resolver_sources(void) {
     // Arrange
-    char* str = "app = exe(name=\"app_1\", sources=[\"example_src\"])\n";
+    char* str = "app = exe(\n"
+                "\tname=\"app_1\",\n"
+                "\tsources=[\"example_src\"],\n"
+                "\tincludes=[\"include\"],\n"
+                "\tcflags=[\"-g\"]\n"
+                "\n)";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
