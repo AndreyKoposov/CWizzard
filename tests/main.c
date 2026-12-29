@@ -7,6 +7,8 @@
 #include "test_parser.h"
 #include "test_interpreter.h"
 #include "test_graph.h"
+#include "test_resolver.h"
+
 #include "printer.h"
 
 
@@ -20,6 +22,7 @@ int main() {
     CU_pSuite parserS = NULL;
     CU_pSuite interpreterS = NULL;
     CU_pSuite graphS = NULL;
+    CU_pSuite resolverS = NULL;
 
     int parser_file = open("parser.txt", O_CREAT | O_TRUNC);
     close(parser_file);
@@ -34,6 +37,8 @@ int main() {
     if (interpreterS == NULL) cleanup();
     graphS = CU_add_suite("Graph", NULL, NULL);
     if (graphS == NULL) cleanup();
+    resolverS = CU_add_suite("Resolver", NULL, NULL);
+    if (resolverS == NULL) cleanup();
 
     printer_set_mode(M_QUIET);
 
@@ -141,6 +146,8 @@ int main() {
     if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();
     if (!CU_add_test(graphS, "#3", test_graph_long_cycle)) cleanup();
     if (!CU_add_test(graphS, "#4", test_graph_duplicates)) cleanup();
+
+    if (!CU_add_test(resolverS, "#1", test_resolver_sources)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

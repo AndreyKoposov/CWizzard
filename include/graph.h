@@ -16,8 +16,9 @@ typedef union {
 
 typedef struct Target {
     int id;
-    char *name;
+    char* name;
     Vector* sources;        // char*
+    Vector* extra;          // char*
     Vector* includes;       // char*
     Vector* defines;        // char*
     Vector* cflags;         // char*
@@ -27,9 +28,12 @@ typedef struct Target {
     Vector* run_after;      // Target*
     // Toolchain *tc;
     // ... выведенное: effective_*, inputs, outputs, argv, key, state
+    Vector* inputs;
+    Vector* outputs;
     NodeSpecific spec;
 } Target;
 
+void graph_reset();
 void graph_print(Vector* graph);
 void graph_free(Vector* graph);
 Target* graph_create_target();

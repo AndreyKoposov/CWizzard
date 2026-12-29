@@ -1,0 +1,1 @@
+void test_resolver_sources(void);

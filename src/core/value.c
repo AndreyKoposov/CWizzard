@@ -79,6 +79,30 @@ void _value_set_target(Target* target, ANode* field, Value val) {
 
         _value_free(val);
     }
+    else if (strcmp(name, "sources") == 0) {
+        if (val.type != V_LIST) {
+            _value_free(val);
+            printer_syntax_error("Expected list", field->row, field->col);
+            return;
+        }
+
+        if (target->sources)
+            veccle(target->sources);
+
+        for (size_t i = 0; i < vecsize(val.data.list); i++) {
+            Value t = *(Value*)vecat(val.data.list, i);
+
+            if (t.type != V_STRING) {
+                printer_syntax_error("Expected string in sources", field->row, field->col);
+                continue;
+            }
+
+            Value copy = _value_deepcopy(t);
+            vecpush(target->sources, &copy.data.str);
+        }
+
+        _value_free(val);
+    }
 }
 
 Value _value_get_target(Target* target, ANode* field) {

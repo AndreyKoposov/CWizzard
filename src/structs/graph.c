@@ -20,6 +20,11 @@ typedef struct colored_node {
 
 char* colors;
 Vector* stack;
+int node_counter = 0;
+
+void graph_reset() {
+    node_counter = 0;
+}
 
 void _print_cycle(Target* end) {
     size_t max_len = 32*(vecsize(stack)+1) + 1;
@@ -74,14 +79,9 @@ bool _has_no_cycle(Vector* graph) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* v = *(Target**)vecat(graph, i);
         if (!_dfs(v)) {
-            free(colors);
-            vecdes(stack);
             return false;
         }
     }
-
-    free(colors);
-    vecdes(stack);
 
     return true;
 }
@@ -137,8 +137,28 @@ void graph_free(Vector* graph) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* t = *(Target**)vecat(graph, i);
 
+        // name
         if (t->name) free(t->name);
+        // deps
         if (t->deps) vecdes(t->deps);
+        // sources
+        for (size_t j = 0; j < vecsize(t->sources); j++) {
+            char* source = *(char**)vecat(t->sources, j);
+            free(source);
+        }
+        if (t->sources) vecdes(t->sources);
+        // inputs
+        for (size_t j = 0; j < vecsize(t->inputs); j++) {
+            char* input = *(char**)vecat(t->inputs, j);
+            free(input);
+        }
+        if (t->inputs) vecdes(t->inputs);
+        // outputs
+        for (size_t j = 0; j < vecsize(t->outputs); j++) {
+            char* output = *(char**)vecat(t->outputs, j);
+            free(output);
+        }
+        if (t->outputs) vecdes(t->outputs);
 
         free(t);
     }
@@ -150,18 +170,27 @@ Target* graph_create_target() {
     if (!target) exit(1);
     memset(target, 0, sizeof(Target));
 
+    target->id = node_counter++;
     target->deps = vector(sizeof(Target*), NULL, NULL);
+    target->sources = vector(sizeof(char*), NULL, NULL);
+    target->inputs = vector(sizeof(char*), NULL, NULL);
+    target->outputs = vector(sizeof(char*), NULL, NULL);
 
     return target;
 }
 
 int graph_validate(Vector* graph) {
-    if (!_not_null(graph))
-        return -1;
-    if (!_has_no_cycle(graph))
-        return -1;
-    if (_has_duplicates(graph))
-        return -1;
+    int status = 0;
 
-    return 0;
+    if (_not_null(graph) &&
+        _has_no_cycle(graph) &&
+        !_has_duplicates(graph)) 
+        status = 0;
+    else
+        status = -1;
+
+    free(colors);
+    vecdes(stack);
+
+    return status;
 }
