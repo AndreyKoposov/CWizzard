@@ -15,7 +15,7 @@
 
 
 Vector* scope = NULL;
-Vector* graph = NULL;
+Graph* graph = NULL;
 bool success = true;
 
 void _interpret_stmt(ANode* node);
@@ -38,8 +38,8 @@ void _raise_error(char* msg, size_t row, size_t col) {
 }
 
 bool _graph_contains(Target* target) {
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* t = *(Target**)vecat(graph->nodes, i);
         if (t == target)
             return true;
     }
@@ -85,7 +85,7 @@ void _scope_set(Vector* fields, Value val) {
     if (val.type == V_TARGET) {
         // Check for duplicates
         if (!_graph_contains(val.data.target)) {
-            vecpush(graph, &val.data.target);
+            vecpush(graph->nodes, &val.data.target);
         }
     }
 }
@@ -145,15 +145,13 @@ bool _try_handle_runtime_error(Value error) {
     return error.type != V_ERROR;
 }
 
-Vector* interpret(ANode* head) {
+Graph* interpret(ANode* head) {
     if (!head) return NULL;
     // Helpers init
     init_helpers();
-    // Graph init
-    graph_reset(graph);
     // Context
     scope = vector(sizeof(Var), NULL, NULL);
-    graph = vector(sizeof(Target), NULL, NULL);
+    graph = graph_create();
     success = true;
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
@@ -469,7 +467,7 @@ Value _interpret_call(ANode* node) {
         vecpush(call_args, &call_arg);
     }
 
-    Value res = call_helper(call_name, call_args);
+    Value res = call_helper(graph, call_name, call_args);
 
     // free
     for (size_t i = 0; i < vecsize(call_args); i++) {    

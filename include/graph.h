@@ -4,15 +4,17 @@
 #include <cstructsv2/structs/vector.h>
 
 
-typedef enum lib_kind {
-    LIB_STATIC, LIB_DYNAMIC
-} LibKind;
+typedef struct _edge {
+    int from;
+    int to;
+} Edge;
 
-typedef union {
-    struct { LibKind lib_kind; char *version; } lib;
-    struct { char* framework; } test;
-    struct { Vector* argv; char *run; } command;
-} NodeSpecific;
+typedef struct _graph {
+    Vector* nodes;
+    Vector* edges;
+    Vector* dirs;
+    int id_count;
+} Graph;
 
 typedef enum target_kind {
     OBJ, EXE, S_LIB, D_LIB, CMD, TEST
@@ -35,14 +37,13 @@ typedef struct Target {
     // ... выведенное: effective_*, inputs, outputs, argv, key, state
     Vector* inputs;
     Vector* outputs;
-    NodeSpecific spec;
 } Target;
 
-void graph_reset();
-void graph_print(Vector* graph);
-void graph_free(Vector* graph);
-Target* graph_create_target();
-int graph_validate(Vector* graph);
+void graph_print(Graph* graph);
+Graph* graph_create();
+void graph_free(Graph* graph);
+Target* graph_create_target(Graph* graph);
+int graph_validate(Graph* graph);
 
 
 #endif

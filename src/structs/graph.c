@@ -12,19 +12,8 @@ typedef enum node_color {
     WHITE, GRAY, BLACK
 } NodeColor;
 
-typedef struct colored_node {
-    Target* t;
-    NodeColor c;
-    Vector* deps;
-} ColoredNode;
-
 char* colors;
 Vector* stack;
-int node_counter = 0;
-
-void graph_reset() {
-    node_counter = 0;
-}
 
 void _print_cycle(Target* end) {
     size_t max_len = 32*(vecsize(stack)+1) + 1;
@@ -69,15 +58,15 @@ bool _dfs(Target* v) {
     return true;
 }
 
-bool _has_no_cycle(Vector* graph) {
-    colors = malloc(vecsize(graph));
+bool _has_no_cycle(Graph* graph) {
+    colors = malloc(vecsize(graph->nodes));
     if (!colors) exit(1);
-    memset(colors, 0, vecsize(graph));
+    memset(colors, 0, vecsize(graph->nodes));
 
     stack = vector(sizeof(Target*), NULL, NULL);
 
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* v = *(Target**)vecat(graph, i);
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* v = *(Target**)vecat(graph->nodes, i);
         if (!_dfs(v)) {
             return false;
         }
@@ -86,9 +75,9 @@ bool _has_no_cycle(Vector* graph) {
     return true;
 }
 
-bool _not_null(Vector* graph) {
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* v = *(Target**)vecat(graph, i);
+bool _not_null(Graph* graph) {
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* v = *(Target**)vecat(graph->nodes, i);
         if (v == NULL) {
             printer_validation_error("Invalid target");
             return false;
@@ -97,11 +86,11 @@ bool _not_null(Vector* graph) {
     return true;
 }
 
-bool _has_duplicates(Vector* graph) {
+bool _has_duplicates(Graph* graph) {
     Vector* names = vector(sizeof(char*), comparator_string, NULL);
 
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* v = *(Target**)vecat(graph, i);
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* v = *(Target**)vecat(graph->nodes, i);
         vecpush(names, &v->name);
     }
 
@@ -120,9 +109,9 @@ bool _has_duplicates(Vector* graph) {
     return false;
 }
 
-void graph_print(Vector* graph) {
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
+void graph_print(Graph* graph) {
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* t = *(Target**)vecat(graph->nodes, i);
         printf("\n[%s]:", t->name);
 
         if (t->deps)
@@ -133,9 +122,21 @@ void graph_print(Vector* graph) {
     }
 }
 
-void graph_free(Vector* graph) {
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        Target* t = *(Target**)vecat(graph, i);
+Graph* graph_create() {
+    Graph* graph = malloc(sizeof(Graph));
+    if (!graph) exit(1);
+
+    graph->nodes = vector(sizeof(Target*), NULL, NULL);
+    graph->edges = vector(sizeof(Edge), NULL, NULL);
+    graph->dirs = vector(sizeof(char*), NULL, NULL);
+    graph->id_count = 0;
+
+    return graph;
+}
+
+void graph_free(Graph* graph) {
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* t = *(Target**)vecat(graph->nodes, i);
 
         // name
         if (t->name) free(t->name);
@@ -174,15 +175,19 @@ void graph_free(Vector* graph) {
 
         free(t);
     }
-    vecdes(graph);
+    vecdes(graph->nodes);
+    vecdes(graph->edges);
+    vecdes(graph->dirs);
+
+    free(graph);
 }
 
-Target* graph_create_target() {
+Target* graph_create_target(Graph* graph) {
     Target* target = malloc(sizeof(Target));
     if (!target) exit(1);
     memset(target, 0, sizeof(Target));
 
-    target->id = node_counter++;
+    target->id = graph->id_count++;
     target->deps = vector(sizeof(Target*), NULL, NULL);
     target->sources = vector(sizeof(char*), NULL, NULL);
     target->inputs = vector(sizeof(char*), NULL, NULL);
@@ -193,7 +198,7 @@ Target* graph_create_target() {
     return target;
 }
 
-int graph_validate(Vector* graph) {
+int graph_validate(Graph* graph) {
     int status = 0;
 
     if (_not_null(graph) &&

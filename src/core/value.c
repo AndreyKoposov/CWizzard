@@ -179,10 +179,10 @@ void _value_set_target_args(Target* target, Vector* args) {
     }
 }
 
-Value _value_create_target() {
+Value _value_create_target(Graph* graph) {
     Value res = {0};
     res.type = V_TARGET;
-    res.data.target = graph_create_target();
+    res.data.target = graph_create_target(graph);
 
     return res;
 }

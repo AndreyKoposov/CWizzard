@@ -14,7 +14,7 @@ void test_graph_cycle(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Act
     int status = graph_validate(graph);
@@ -33,7 +33,7 @@ void test_graph_no_cycle(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Act
     int status = graph_validate(graph);
@@ -56,7 +56,7 @@ void test_graph_long_cycle(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Act
     int status = graph_validate(graph);
@@ -76,7 +76,7 @@ void test_graph_duplicates(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Act
     int status = graph_validate(graph);

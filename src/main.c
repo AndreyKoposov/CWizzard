@@ -68,7 +68,7 @@ int main(int argc, char* argv[]) {
 
     // interpreter
     start = clock();
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
     end = clock();
     seconds = (float)(end - start) / CLOCKS_PER_SEC;
     total_time += seconds;

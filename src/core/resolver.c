@@ -10,8 +10,8 @@
 #include "resolver.h"
 
 
-Target* _create_object_target(char* source, char* target) {
-    Target* t = graph_create_target();
+Target* _create_object_target(Graph* graph, char* source, char* target) {
+    Target* t = graph_create_target(graph);
     
     t->name = strdup(target);
     t->kind = OBJ;
@@ -30,7 +30,7 @@ char* _c_to_o(char* path) {
     return full;
 }
 
-int _resolve_dir(Vector* graph, Target* t, char* dir_path) {
+int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
     DIR* dir = opendir(dir_path);
     if (!dir) { perror("opendir"); return -1; }
 
@@ -54,10 +54,10 @@ int _resolve_dir(Vector* graph, Target* t, char* dir_path) {
             char* o_file_out = _c_to_o(full);
             char* o_file_in = _c_to_o(full);
 
-            Target* new = _create_object_target(c_file, o_file_out);
+            Target* new = _create_object_target(graph, c_file, o_file_out);
             vecpush(t->inputs, &o_file_in);
             vecpush(t->deps, &new);
-            vecpush(graph, &new);
+            vecpush(graph->nodes, &new);
         } else if (S_ISDIR(st.st_mode)) {
             if (_resolve_dir(graph, t, full) != 0) { 
                 closedir(dir); 
@@ -70,7 +70,7 @@ int _resolve_dir(Vector* graph, Target* t, char* dir_path) {
     return 0;
 }
 
-int _resolve_target(Vector* graph, Target* t) {
+int _resolve_target(Graph* graph, Target* t) {
     for (size_t i = 0; i < vecsize(t->sources); i++) {
         char* dir_path = *(char**)vecat(t->sources, i);
         if (_resolve_dir(graph, t, dir_path) != 0)
@@ -96,9 +96,9 @@ int _resolve_target(Vector* graph, Target* t) {
     return 0;
 }
 
-int resolve(Vector* graph) {
-    for (size_t i = 0; i < vecsize(graph); i++) {
-        _resolve_target(graph, *(Target**)vecat(graph, i));
+int resolve(Graph* graph) {
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        _resolve_target(graph, *(Target**)vecat(graph->nodes, i));
     }
 
     return 0;

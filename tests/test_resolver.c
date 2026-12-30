@@ -22,7 +22,7 @@ void test_resolver_sources(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Act
     int status = resolve(graph);
@@ -30,7 +30,7 @@ void test_resolver_sources(void) {
 
     // Assert
     CU_ASSERT_EQUAL(status, 0);
-    CU_ASSERT_EQUAL(vecsize(graph), 5);
+    CU_ASSERT_EQUAL(vecsize(graph->nodes), 5);
     graph_print(graph);
     for (size_t i = 0; i < vecsize(commands); i++) {
         char* cmd = *(char**)vecat(commands, i);

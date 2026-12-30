@@ -9,7 +9,7 @@
 
 /* Прогон позитивного сценария: лексер + парсер + интерпретатор.
  * Возвращает граф (может быть NULL при семантической ошибке). */
-static Vector* run_program(const char* str, int* lex_status, ANode** out_ast)
+static Graph* run_program(const char* str, int* lex_status, ANode** out_ast)
 {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     *lex_status = lexer_parse((char*)str, tokens);
@@ -20,12 +20,12 @@ static Vector* run_program(const char* str, int* lex_status, ANode** out_ast)
     }
     ANode* ast = parser_parse(tokens);
     *out_ast = ast;
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
     lexer_destroy_tokens(tokens);
     return graph;
 }
 
-static void cleanup_program(Vector* graph, ANode* ast)
+static void cleanup_program(Graph* graph, ANode* ast)
 {
     if (graph) {
         graph_free(graph);
@@ -46,7 +46,7 @@ void test_interpreter_1(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -65,7 +65,7 @@ void test_interpreter_2(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -86,7 +86,7 @@ void test_interpreter_3(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -106,7 +106,7 @@ void test_interpreter_4(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NULL(graph);
@@ -126,7 +126,7 @@ void test_interpreter_5(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NULL(graph);
@@ -146,7 +146,7 @@ void test_interpreter_6(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -167,7 +167,7 @@ void test_interpreter_7(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -187,7 +187,7 @@ void test_interpreter_8(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Vector* graph = interpret(ast);
+    Graph* graph = interpret(ast);
 
     // Assert
     CU_ASSERT_PTR_NULL_FATAL(graph);
@@ -204,7 +204,7 @@ void test_interpreter_arith_1(void) {
                 "d = -5 + 8\n"
                 "e = 100 / 5 / 2\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -219,7 +219,7 @@ void test_interpreter_strings_1(void) {
                 "empty = \"\"\n"
                 "s4 = s + empty\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -233,7 +233,7 @@ void test_interpreter_lists_1(void) {
                 "mixed = [1, \"two\", [3], []]\n"
                 "copy = nested\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -246,7 +246,7 @@ void test_interpreter_exe_1(void) {
                 "c = exe(name=a)\n"
                 "d = exe(name=b)\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -261,7 +261,7 @@ void test_interpreter_fields_1(void) {
                 "app.deps = [1, 2, 3, app]\n"
                 "d = app.deps\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -278,7 +278,7 @@ void test_interpreter_increment_1(void) {
                 "app.name + \"_suffix\"\n" /* app.name = app.name + "_suffix" */
                 "app.deps + [1]\n";        /* app.deps = app.deps + [1] */
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -293,7 +293,7 @@ void test_interpreter_increment_2(void) {
                 "l + [2]\n"
                 "l + [3, 4]\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -311,7 +311,7 @@ void test_interpreter_if_nested_1(void) {
                 "else:\n"
                 "\tx = 30\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -324,7 +324,7 @@ void test_interpreter_if_no_else_1(void) {
                 "\tx = 1\n"
                 "y = 2\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -337,7 +337,7 @@ void test_interpreter_for_number_1(void) {
                 "\ts + i\n"
                 "last = s\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -351,7 +351,7 @@ void test_interpreter_for_list_1(void) {
                 "\t\tx = i\n"
                 "\t\ty = j\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -366,7 +366,7 @@ void test_interpreter_if_in_for_1(void) {
                 "\telse:\n"
                 "\t\tsmall = x\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -380,7 +380,7 @@ void test_interpreter_exe_args_1(void) {
                 "l = [a, b]\n"
                 "c = exe(name=a.name)\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -395,7 +395,7 @@ void test_interpreter_deps_1(void) {
                 "app.deps = app.deps + [l2]\n"
                 "d = app.deps\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -412,7 +412,7 @@ void test_interpreter_pass_1(void) {
                 "\n"
                 "y = 2\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -422,7 +422,7 @@ void test_interpreter_pass_1(void) {
 void test_interpreter_empty_program_1(void) {
     char* str = "# hello world";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     /* Пустая программа даёт пустой граф либо NULL — важно не упасть */
     cleanup_program(graph, ast);
@@ -442,7 +442,7 @@ void test_interpreter_conditions_1(void) {
                 "else:\n"
                 "\tw = 5\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -458,7 +458,7 @@ void test_interpreter_field_increment_1(void) {
                 "app1.deps + [app]\n"
                 "app2.deps + app1.deps\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -471,7 +471,7 @@ void test_interpreter_parens_1(void) {
                 "z = (x + y) / (1 + 1)\n"
                 "l = [(1 + 2), (3 * (4 - 1))]\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
 
@@ -481,7 +481,7 @@ void test_interpreter_parens_1(void) {
 void test_interpreter_neg_exe_no_name_1(void) {
     char* str = "a = exe()\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_EQUAL(st, 0);
     CU_ASSERT_PTR_NOT_NULL(graph);
     cleanup_program(graph, ast);
@@ -490,7 +490,7 @@ void test_interpreter_neg_exe_no_name_1(void) {
 void test_interpreter_neg_exe_increment_arg_1(void) {
     char* str = "a = exe(name + \"x\")\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -498,7 +498,7 @@ void test_interpreter_neg_exe_increment_arg_1(void) {
 void test_interpreter_neg_exe_positional_1(void) {
     char* str = "a = exe(\"app\")\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -506,7 +506,7 @@ void test_interpreter_neg_exe_positional_1(void) {
 void test_interpreter_neg_undefined_var_1(void) {
     char* str = "for i in unknown:\n\tx = i\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -515,7 +515,7 @@ void test_interpreter_neg_field_on_scalar_1(void) {
     char* str = "x = 5\n"
                 "y = x.name\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -524,7 +524,7 @@ void test_interpreter_neg_field_assign_scalar_1(void) {
     char* str = "s = \"str\"\n"
                 "s.name = \"x\"\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -532,7 +532,7 @@ void test_interpreter_neg_field_assign_scalar_1(void) {
 void test_interpreter_neg_syntax_if_empty_body_1(void) {
     char* str = "if 1 > 0:\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -540,7 +540,7 @@ void test_interpreter_neg_syntax_if_empty_body_1(void) {
 void test_interpreter_neg_syntax_for_no_in_1(void) {
     char* str = "for i [1, 2]:\n\tx = i\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -548,7 +548,7 @@ void test_interpreter_neg_syntax_for_no_in_1(void) {
 void test_interpreter_neg_syntax_orphan_else_1(void) {
     char* str = "else:\n\tx = 1\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -556,7 +556,7 @@ void test_interpreter_neg_syntax_orphan_else_1(void) {
 void test_interpreter_neg_syntax_unclosed_list_1(void) {
     char* str = "l = [1, 2, 3\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -564,7 +564,7 @@ void test_interpreter_neg_syntax_unclosed_list_1(void) {
 void test_interpreter_neg_syntax_trailing_comma_list_1(void) {
     char* str = "l = [1, 2, ]\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -572,7 +572,7 @@ void test_interpreter_neg_syntax_trailing_comma_list_1(void) {
 void test_interpreter_neg_syntax_trailing_comma_args_1(void) {
     char* str = "a = exe(name=\"x\",)\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
@@ -580,7 +580,7 @@ void test_interpreter_neg_syntax_trailing_comma_args_1(void) {
 void test_interpreter_neg_syntax_empty_list_elem_1(void) {
     char* str = "l = [1, , 2]\n";
     int st; ANode* ast;
-    Vector* graph = run_program(str, &st, &ast);
+    Graph* graph = run_program(str, &st, &ast);
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }

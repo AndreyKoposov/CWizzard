@@ -82,15 +82,15 @@ void _translate_node(Target* node, int* colors, Vector* commands) {
     }
 }
 
-Vector* translate(Vector* graph, Vector* nodes) {
+Vector* translate(Graph* graph, Graph* nodes) {
     Vector* commands = vector(sizeof(char*), NULL, NULL);
-    int colors[vecsize(nodes)];
+    int colors[vecsize(nodes->nodes)];
 
-    for (size_t i = 0; i < vecsize(nodes); i++)
+    for (size_t i = 0; i < vecsize(nodes->nodes); i++)
         colors[i] = 0;
 
-    if (vecsize(nodes) > 0)
-        _translate_node(*(Target**)vecat(nodes, 0), colors, commands);
+    if (vecsize(nodes->nodes) > 0)
+        _translate_node(*(Target**)vecat(nodes->nodes, 0), colors, commands);
     
     return commands;
 }
