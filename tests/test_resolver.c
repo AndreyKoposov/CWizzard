@@ -32,7 +32,7 @@ void test_resolver_sources(void) {
     CU_ASSERT_EQUAL(status, 0);
     CU_ASSERT_EQUAL(vecsize(graph), 5);
     graph_print(graph);
-    for (size_t i = 0; i < vecsize(graph); i++) {
+    for (size_t i = 0; i < vecsize(commands); i++) {
         char* cmd = *(char**)vecat(commands, i);
         printf("\n%s", cmd);
         free(cmd);
