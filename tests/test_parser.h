@@ -26,3 +26,4 @@ void test_parser_25(void);
 void test_parser_26(void);
 void test_parser_27(void);
 void test_parser_28(void);
+void test_parser_29(void);

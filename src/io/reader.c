@@ -46,9 +46,7 @@ char* reader_read_file(char* path) {
 
         total += got;
     }
-
-    printf("Read file, %zu/%zu B\n", total, size);
-
+    
     if (close(fd) == -1) {
         perror("close");
     }

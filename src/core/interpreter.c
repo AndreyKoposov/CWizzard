@@ -16,6 +16,7 @@
 
 Vector* scope = NULL;
 Vector* graph = NULL;
+bool success = true;
 
 void _interpret_stmt(ANode* node);
 void _interpret_assign(ANode* field, ANode* expr);
@@ -31,6 +32,11 @@ Value _interpret_list(ANode* list);
 Value _interpret_call(ANode* call);
 Value _interpret_field(ANode* field);
 
+void _raise_error(char* msg, size_t row, size_t col) {
+    success = false;
+    printer_syntax_error(msg, row, col);
+}
+
 bool _graph_contains(Target* target) {
     for (size_t i = 0; i < vecsize(graph); i++) {
         Target* t = *(Target**)vecat(graph, i);
@@ -44,10 +50,6 @@ void _scope_set(Vector* fields, Value val) {
     // extract first field
     ANode* node = *(ANode**)vecat(fields, 0);
     char* name = node->node.ident.value;
-    // debug
-    printf("\n%s = ", name);
-    _value_print(val);
-    printf("\n");
     // try find var
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var* var = (Var*)vecat(scope, i);
@@ -60,8 +62,15 @@ void _scope_set(Vector* fields, Value val) {
             }
             // если нет - присваиваем значение как есть
             else {
-                _value_free(var->value);
-                var->value = val;
+                // Проверяем, что для переменной не указаны поля
+                if (vecsize(fields) > 1) {
+                    _raise_error("Var has no field", node->row, node->col);
+                    _value_free(val);
+                }
+                else {
+                    _value_free(var->value);
+                    var->value = val;
+                }
             }
             return;
         }
@@ -74,11 +83,10 @@ void _scope_set(Vector* fields, Value val) {
 
     // Add node to graph
     if (val.type == V_TARGET) {
-        // Check for target reassignement
-        if (_graph_contains(val.data.target))
-            printer_error("Target reassign detected", node->row, node->col);
-        else
+        // Check for duplicates
+        if (!_graph_contains(val.data.target)) {
             vecpush(graph, &val.data.target);
+        }
     }
 }
 
@@ -87,7 +95,7 @@ Value _scope_get(char* name, size_t row, size_t col) {
     for (size_t i = 0; i < vecsize(scope); i++) {
         Var var = *(Var*)vecat(scope, i);
         if (streq(var.name, name))
-            return var.value;
+            return _value_deepcopy(var.value);
     }
 
     return _value_create_error("Unknown variable", row, col);
@@ -119,16 +127,19 @@ void _scope_delete(Vector* fields) {
 }
 // returns true, if there is no error
 bool _try_handle_parse_error(ANode* error) {
-    if (error->type == N_ERROR)
-        printer_error(error->node.error.msg, error->row, error->col);
+    if (error->type == N_ERROR) {
+        printer_syntax_error(error->node.error.msg, error->row, error->col);
+        success = false;
+    }
     
     return error->type != N_ERROR;
 }
 // returns true, if there is no error
 bool _try_handle_runtime_error(Value error) {
     if (error.type == V_ERROR) {
-        printer_error(error.data.error.msg, error.data.error.row, error.data.error.col);
+        printer_syntax_error(error.data.error.msg, error.data.error.row, error.data.error.col);
         _value_free(error);
+        success = false;
     }
 
     return error.type != V_ERROR;
@@ -138,9 +149,12 @@ Vector* interpret(ANode* head) {
     if (!head) return NULL;
     // Helpers init
     init_helpers();
+    // Graph init
+    graph_reset(graph);
     // Context
     scope = vector(sizeof(Var), NULL, NULL);
     graph = vector(sizeof(Target), NULL, NULL);
+    success = true;
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);
@@ -151,7 +165,11 @@ Vector* interpret(ANode* head) {
     _scope_free();
     destroy_helpers();
 
-    return graph;
+    if (success)
+        return graph;
+    
+    graph_free(graph);
+    return NULL;
 }
 
 void _interpret_stmt(ANode* node) {
@@ -405,7 +423,7 @@ Value _interpret_ident(ANode* ident) {
     char* var_name = ident->node.ident.value;
     Value res = _scope_get(var_name, ident->row, ident->col);
 
-    return _value_deepcopy(res);
+    return res;
 }
 
 Value _interpret_list(ANode* list) {
@@ -414,6 +432,13 @@ Value _interpret_list(ANode* list) {
     for (size_t i = 0; i < vecsize(list->node.list.elements); i++) {
         ANode** el = vecat(list->node.list.elements, i);
         Value el_val = _interpret_expr(*el);
+
+        // проверяем, что элемент списка - не ошибка
+        if ((*el)->type == N_ERROR) {
+            vecdes(elements);
+            return el_val;
+        }    
+        
         vecpush(elements, &el_val);
     }
 
@@ -431,6 +456,12 @@ Value _interpret_call(ANode* node) {
 
     for (size_t i = 0; i < vecsize(node->node.call.args); i++) {
         ANode* assign = *(ANode**)vecat(node->node.call.args, i);
+
+        // если в аргументе не присваиание - бросаем ошибку
+        if (assign->type != N_ASSIGN) {
+            vecdes(call_args);
+            return _value_create_error(assign->node.error.msg, assign->row, assign->col);
+        }
 
         Arg call_arg = {0};
         call_arg.field = assign->node.assign.name->node.dot.fields;
@@ -452,9 +483,17 @@ Value _interpret_call(ANode* node) {
 
 Value _interpret_field(ANode* node) {
     ANode* name = *(ANode**)vecat(node->node.dot.fields, 0);
-    ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
-
     Value res = _scope_get(name->node.string.value, node->row, node->col);
 
-    return _value_get_target(res.data.target, field);
+    // если есть поле - значит target
+    if (vecsize(node->node.dot.fields) > 1) {
+        // если все же не target, бросаем ошибку
+        if (res.type != V_TARGET)
+            return _value_create_error("Var has no field", node->row, node->col);
+
+        ANode* field = *(ANode**)vecat(node->node.dot.fields, 1);
+        return _value_get_target(res.data.target, field);
+    }
+    else
+        return res;
 }

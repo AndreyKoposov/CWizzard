@@ -6,6 +6,10 @@
 #include "test_lexer.h"
 #include "test_parser.h"
 #include "test_interpreter.h"
+#include "test_graph.h"
+#include "test_resolver.h"
+
+#include "printer.h"
 
 
 CU_ErrorCode cleanup() {
@@ -17,6 +21,8 @@ int main() {
     CU_pSuite lexerS = NULL;
     CU_pSuite parserS = NULL;
     CU_pSuite interpreterS = NULL;
+    CU_pSuite graphS = NULL;
+    CU_pSuite resolverS = NULL;
 
     int parser_file = open("parser.txt", O_CREAT | O_TRUNC);
     close(parser_file);
@@ -29,6 +35,12 @@ int main() {
     if (parserS == NULL) cleanup();
     interpreterS = CU_add_suite("Interpreter", NULL, NULL);
     if (interpreterS == NULL) cleanup();
+    graphS = CU_add_suite("Graph", NULL, NULL);
+    if (graphS == NULL) cleanup();
+    resolverS = CU_add_suite("Resolver", NULL, NULL);
+    if (resolverS == NULL) cleanup();
+
+    printer_set_mode(M_QUIET);
 
     if (!CU_add_test(lexerS, "#1", test_1)) cleanup();
     if (!CU_add_test(lexerS, "#2", test_2)) cleanup();
@@ -87,6 +99,7 @@ int main() {
     if (!CU_add_test(parserS, "#26", test_parser_26)) cleanup();
     if (!CU_add_test(parserS, "#27", test_parser_27)) cleanup();
     if (!CU_add_test(parserS, "#28", test_parser_28)) cleanup();
+    if (!CU_add_test(parserS, "#29", test_parser_29)) cleanup();
 
     if (!CU_add_test(interpreterS, "#1", test_interpreter_1)) cleanup();
     if (!CU_add_test(interpreterS, "#2", test_interpreter_2)) cleanup();
@@ -95,6 +108,46 @@ int main() {
     if (!CU_add_test(interpreterS, "#5", test_interpreter_5)) cleanup();
     if (!CU_add_test(interpreterS, "#6", test_interpreter_6)) cleanup();
     if (!CU_add_test(interpreterS, "#7", test_interpreter_7)) cleanup();
+    if (!CU_add_test(interpreterS, "#8", test_interpreter_8)) cleanup();
+    if (!CU_add_test(interpreterS, "#9", test_interpreter_arith_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#10", test_interpreter_strings_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#11", test_interpreter_lists_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#12", test_interpreter_exe_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#13", test_interpreter_fields_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#14", test_interpreter_increment_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#15", test_interpreter_increment_2)) cleanup();
+    if (!CU_add_test(interpreterS, "#16", test_interpreter_if_nested_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#17", test_interpreter_if_no_else_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#18", test_interpreter_for_number_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#19", test_interpreter_for_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#20", test_interpreter_if_in_for_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#21", test_interpreter_exe_args_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#22", test_interpreter_deps_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#23", test_interpreter_pass_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#24", test_interpreter_empty_program_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#25", test_interpreter_conditions_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#26", test_interpreter_field_increment_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#27", test_interpreter_parens_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#28", test_interpreter_neg_exe_no_name_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#29", test_interpreter_neg_exe_increment_arg_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#30", test_interpreter_neg_exe_positional_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#31", test_interpreter_neg_undefined_var_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#32", test_interpreter_neg_field_on_scalar_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#33", test_interpreter_neg_field_assign_scalar_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#34", test_interpreter_neg_syntax_if_empty_body_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#35", test_interpreter_neg_syntax_for_no_in_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#36", test_interpreter_neg_syntax_orphan_else_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#37", test_interpreter_neg_syntax_unclosed_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#38", test_interpreter_neg_syntax_trailing_comma_list_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#39", test_interpreter_neg_syntax_trailing_comma_args_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#40", test_interpreter_neg_syntax_empty_list_elem_1)) cleanup();
+
+    if (!CU_add_test(graphS, "#1", test_graph_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#3", test_graph_long_cycle)) cleanup();
+    if (!CU_add_test(graphS, "#4", test_graph_duplicates)) cleanup();
+
+    if (!CU_add_test(resolverS, "#1", test_resolver_sources)) cleanup();
 
     CU_basic_set_mode(CU_BRM_VERBOSE);
     CU_basic_run_tests();

@@ -1,34 +1,111 @@
 #include <time.h>
+#include <string.h>
 
 #include "reader.h"
 #include "lexer.h"
 #include "parser.h"
 #include "interpreter.h"
+#include "resolver.h"
+#include "translater.h"
+#include "printer.h"
 
 
-int main() {
-    char* data = reader_read_file("example.cwzrd");
+void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* verbose) {
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--verbose") == 0) {
+            if (strcmp(argv[i+1], "err") == 0)
+                *verbose = M_ERROR;
+            else if (strcmp(argv[i+1], "info") == 0)
+                *verbose = M_INFO;
+            else if (strcmp(argv[i+1], "quiet") == 0)
+                *verbose = M_QUIET;
+            else if (strcmp(argv[i+1], "warn") == 0)
+                *verbose = M_WARNING;
+            else {
+                printf("usage: cwzrd <target> [--verbose <mode>] [--dry-run]\n");
+                exit(1);
+            }
+            i++;
+        }
+        else if (strcmp(argv[i], "--dry-run") == 0)
+            *dry_run = true;
+        else
+            *target = argv[i];
+    }
+}
+
+int main(int argc, char* argv[]) {
+    float total_time = 0;
+    char* target;
+    bool dry_run = false;
+    Verbose verbose = M_WARNING;
+
+    _parse_args(argc, argv, &target, &dry_run, &verbose);
+
+    printer_set_mode(verbose);
+
+    // read file
+    char* data = reader_read_file("cwzrd.py");
+
+    // lexer
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
-    
     clock_t start = clock();
     lexer_parse(data, tokens);
     clock_t end = clock();
     float seconds = (float)(end - start) / CLOCKS_PER_SEC;
-    printf("\nLexer: %f\n", seconds);
+    total_time += seconds;
+    printf("Lexer...\t%f\n", seconds);
 
-    printf("Tokens num: %zu\n", vecsize(tokens));
-
+    // parser
     start = clock();
     ANode* ast = parser_parse(tokens);
     end = clock();
     seconds = (float)(end - start) / CLOCKS_PER_SEC;
-    printf("\nParser: %f\n", seconds);
+    total_time += seconds;
+    printf("Parser...\t%f\n", seconds);
 
+    lexer_destroy_tokens(tokens);
+
+    // interpreter
     start = clock();
-    interpret(ast);
+    Vector* graph = interpret(ast);
     end = clock();
     seconds = (float)(end - start) / CLOCKS_PER_SEC;
-    printf("\nInterpreter: %f\n", seconds);
+    total_time += seconds;
+    printf("Interpreter...\t%f\n", seconds);
+
+    if (printer_err_count() > 0)
+        return -1;
+
+    // resolver
+    start = clock();
+    resolve(graph);
+    end = clock();
+    seconds = (float)(end - start) / CLOCKS_PER_SEC;
+    total_time += seconds;
+    printf("Resolver...\t%f\n", seconds);
+
+    ast_destroy(ast);
+
+    // translater
+    start = clock();
+    Vector* commands = translate(graph, graph);
+    end = clock();
+    seconds = (float)(end - start) / CLOCKS_PER_SEC;
+    total_time += seconds;
+    printf("Translater...\t%f\n", seconds);
+    printf("===========================\n");
+    printf("Total...\t%f\n", total_time);
+
+    graph_free(graph);
+    for (size_t i = 0; i < vecsize(commands); i++) {
+        char* cmd = *(char**)vecat(commands, i);
+        printf("%s\n", cmd);
+        free(cmd);
+    }
+    vecdes(commands);
+
+    printer_summary();
 
     return 0;
 }

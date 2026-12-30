@@ -3,6 +3,7 @@
 
 #include "lexer.h"
 #include "tokens.h"
+#include "printer.h"
 
 
 static void assert_token(Vector* tokens, size_t idx, TokenType type, const char* value) {

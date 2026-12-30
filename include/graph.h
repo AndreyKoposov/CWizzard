@@ -14,10 +14,16 @@ typedef union {
     struct { Vector* argv; char *run; } command;
 } NodeSpecific;
 
+typedef enum target_kind {
+    OBJ, EXE, S_LIB, D_LIB, CMD, TEST
+} TKind;
+
 typedef struct Target {
     int id;
-    char *name;
+    char* name;
+    TKind kind;
     Vector* sources;        // char*
+    Vector* extra;          // char*
     Vector* includes;       // char*
     Vector* defines;        // char*
     Vector* cflags;         // char*
@@ -27,10 +33,16 @@ typedef struct Target {
     Vector* run_after;      // Target*
     // Toolchain *tc;
     // ... выведенное: effective_*, inputs, outputs, argv, key, state
+    Vector* inputs;
+    Vector* outputs;
     NodeSpecific spec;
 } Target;
 
+void graph_reset();
 void graph_print(Vector* graph);
+void graph_free(Vector* graph);
+Target* graph_create_target();
+int graph_validate(Vector* graph);
 
 
 #endif

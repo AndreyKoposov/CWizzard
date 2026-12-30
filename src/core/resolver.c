@@ -1,0 +1,105 @@
+#define _DEFAULT_SOURCE
+
+#include <dirent.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <string.h>
+
+#include "graph.h"
+#include "resolver.h"
+
+
+Target* _create_object_target(char* source, char* target) {
+    Target* t = graph_create_target();
+    
+    t->name = strdup(target);
+    t->kind = OBJ;
+
+    vecpush(t->inputs, &source);
+    vecpush(t->outputs, &target);
+
+    return t;
+}
+
+char* _c_to_o(char* path) {
+    char* full = malloc(PATH_MAX);
+    snprintf(full, PATH_MAX, "build/%s", path);
+    full[strlen(full)-1] = 'o';
+    
+    return full;
+}
+
+int _resolve_dir(Vector* graph, Target* t, char* dir_path) {
+    DIR* dir = opendir(dir_path);
+    if (!dir) { perror("opendir"); return -1; }
+
+    struct dirent* ent;
+    while ((ent = readdir(dir)) != NULL) {
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+            continue;
+
+        char full[PATH_MAX] = {0};
+        int n = snprintf(full, sizeof full, "%s/%s", dir_path, ent->d_name);
+        if (n < 0 || (size_t)n >= sizeof full) {
+            fprintf(stderr, "path too long: %s/%s\n", dir_path, ent->d_name);
+            continue;
+        }
+
+        struct stat st;
+        if (lstat(full, &st) != 0) { perror(full); continue; }
+
+        if (S_ISREG(st.st_mode)) {
+            char* c_file = strdup(full);
+            char* o_file_out = _c_to_o(full);
+            char* o_file_in = _c_to_o(full);
+
+            Target* new = _create_object_target(c_file, o_file_out);
+            vecpush(t->inputs, &o_file_in);
+            vecpush(t->deps, &new);
+            vecpush(graph, &new);
+        } else if (S_ISDIR(st.st_mode)) {
+            if (_resolve_dir(graph, t, full) != 0) { 
+                closedir(dir); 
+                return -1; 
+            }
+        }
+    }
+
+    if (closedir(dir) != 0) return -1;
+    return 0;
+}
+
+int _resolve_target(Vector* graph, Target* t) {
+    for (size_t i = 0; i < vecsize(t->sources); i++) {
+        char* dir_path = *(char**)vecat(t->sources, i);
+        if (_resolve_dir(graph, t, dir_path) != 0)
+            return -1;
+    }
+
+    if (t->kind == EXE) {
+        char* bin_name = strdup(t->name);
+        strcpy(bin_name, t->name);
+        vecpush(t->outputs, &bin_name);
+    }
+    if (t->kind == S_LIB) {
+        char bin_name[PATH_MAX] = {0};
+        snprintf(bin_name, PATH_MAX, "%s.a", t->name);
+        vecpush(t->outputs, &bin_name);
+    }
+    if (t->kind == D_LIB) {
+        char bin_name[PATH_MAX] = {0};
+        snprintf(bin_name, PATH_MAX, "%s.so", t->name);
+        vecpush(t->outputs, &bin_name);
+    }
+
+    return 0;
+}
+
+int resolve(Vector* graph) {
+    for (size_t i = 0; i < vecsize(graph); i++) {
+        _resolve_target(graph, *(Target**)vecat(graph, i));
+    }
+
+    return 0;
+}

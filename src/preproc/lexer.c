@@ -40,9 +40,9 @@ TokenType _get_keyword(char* value) {
         return ELSE;
     else if (strcmp(value, "pass") == 0)
         return PASS;
-    else if (strcmp(value, "true") == 0)
+    else if (strcmp(value, "True") == 0)
         return NUMBER;
-    else if (strcmp(value, "false") == 0)
+    else if (strcmp(value, "False") == 0)
         return NUMBER;
     else
         return IDENT;
@@ -215,7 +215,7 @@ int lexer_parse(char* str, Vector* tokens) {
         }
         // Unexpected token
         else {
-            printer_error("Unexpected token", row, token_start-offset+1);
+            printer_syntax_error("Unexpected token", row, token_start-offset+1);
             type = ERROR;
         }
 

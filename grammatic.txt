@@ -12,7 +12,7 @@ if_stmt     -> IF expr COLON EOL TAB statement+ UNTAB
 
 for_stmt    -> FOR IDENT IN expr COLON EOL TAB statement+ UNTAB
 
-assign      -> field ASSIGN expr
+assign      -> field ASSIGN expr | field OPERATOR expr
 field       -> IDENT (DOT IDENT)*
 
 expr        -> expr1 (('+' | '-') expr1)* | call

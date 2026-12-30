@@ -32,6 +32,27 @@ ANode* ast_create(NodeType type) {
     return head;
 }
 
+ANode* ast_deepcopy_field(ANode* field) {
+    ANode* field_copy = ast_create(N_DOT);
+    field_copy->node.dot.fields = vector(sizeof(ANode*), NULL, NULL);
+
+    // field copy
+    for (size_t i = 0; i < vecsize(field->node.dot.fields); i++) {
+        ANode* node = *(ANode**)vecat(field->node.dot.fields, i);
+        // copy text
+        char* text = node->node.ident.value;
+        char* text_copy = malloc(strlen(text)+1);
+        strcpy(text_copy, text);
+        // copy ident node
+        ANode* new = ast_create(N_IDE);
+        new->node.ident.value = text_copy;
+        // push
+        vecpush(field_copy->node.dot.fields, &new);
+    }
+
+    return field_copy;
+}
+
 void ast_print(FILE* file, ANode* node, int offset) {
     _print_prefix(file, offset);
 

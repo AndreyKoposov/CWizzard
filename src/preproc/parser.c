@@ -115,10 +115,10 @@ ANode* _simple_stmt() {
     Token* curr = _look_n(0);
     // pass
     if (curr->type == PASS) {
-        _eat_curr();
         ANode* node = ast_create(N_PASS);
         node->row = curr->row;
         node->col = curr->col;
+        _eat_curr();
 
         return node;
     }
@@ -296,19 +296,31 @@ ANode* _assign() {
     ANode* field = _field();
     // =
     Token* assign = _eat_curr();
-    if (assign->type != ASSIGN) {
-        ast_destroy(field);
-        return ast_create_error(assign, "Expected '='");
-    }
     // expr
     ANode* expr = _expr();
 
     ANode* node = ast_create(N_ASSIGN);
-
     node->row = field->row;
     node->col = field->col;
     node->node.assign.name = field;
-    node->node.assign.value = expr;
+
+    if (assign->type == OPERATOR) {
+        ANode* incr = ast_create(N_BINOP);
+
+        incr->node.binop.left = ast_deepcopy_field(field);
+        incr->node.binop.op = _get_value(assign->value);
+        incr->node.binop.right = expr;
+
+        node->node.assign.value = incr;
+    }
+    else if (assign->type == ASSIGN) {
+        node->node.assign.value = expr;
+    }
+    else {
+        ast_destroy(expr);
+        ast_destroy(node);
+        return ast_create_error(assign, "Expected '=' or operator");
+    }
 
     return node;
 }
@@ -499,6 +511,12 @@ Vector* _args() {
     Token* curr = _look_n(0);
     if (curr->type == R_BRACKET_R)
         return args;
+    // Check for assignment
+    if (curr->type != IDENT || _look_n(1)->type != ASSIGN) {
+        ANode* error = ast_create_error(curr, "Expected argument");
+        vecpush(args, &error);
+        return args;
+    }
     // assign
     ANode* arg = _assign();
     vecpush(args, &arg);
@@ -557,9 +575,9 @@ ANode* _number() {
     int int_value = 0;
 
     // true -> 1 | false -> 0
-    if (strcmp("true", value) == 0)
+    if (strcmp("True", value) == 0)
         int_value = 1;
-    else if (strcmp("false", value) == 0)
+    else if (strcmp("False", value) == 0)
         int_value = 0;
     else
         int_value = atoi(value);

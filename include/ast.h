@@ -40,6 +40,7 @@ typedef struct node {
 
 ANode* ast_create_error(Token* token, char* msg);
 ANode* ast_create(NodeType type);
+ANode* ast_deepcopy_field(ANode* field);
 void ast_print(FILE*, ANode* head, int offset);
 void ast_destroy(ANode* head);
 
