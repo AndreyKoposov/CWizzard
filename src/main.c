@@ -74,7 +74,10 @@ int main(int argc, char* argv[]) {
     total_time += seconds;
     printf("Interpreter...\t%f\n", seconds);
 
-    if (printer_err_count() > 0)
+    if (!graph)
+        return -1;
+
+    if (graph_validate(graph) == -1)
         return -1;
 
     // resolver

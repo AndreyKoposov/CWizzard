@@ -135,6 +135,7 @@ Graph* graph_create() {
 }
 
 void graph_free(Graph* graph) {
+    // nodes
     for (size_t i = 0; i < vecsize(graph->nodes); i++) {
         Target* t = *(Target**)vecat(graph->nodes, i);
 
@@ -174,6 +175,11 @@ void graph_free(Graph* graph) {
         if (t->cflags) vecdes(t->cflags);
 
         free(t);
+    }
+    // dirs
+    for (size_t i = 0; i < vecsize(graph->dirs); i++) {
+        char* dir = *(char**)vecat(graph->dirs, i);
+        free(dir);
     }
     vecdes(graph->nodes);
     vecdes(graph->edges);

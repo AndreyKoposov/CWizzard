@@ -77,28 +77,26 @@ int _resolve_target(Graph* graph, Target* t) {
             return -1;
     }
 
-    if (t->kind == EXE) {
-        char* bin_name = strdup(t->name);
-        strcpy(bin_name, t->name);
-        vecpush(t->outputs, &bin_name);
-    }
-    if (t->kind == S_LIB) {
-        char bin_name[PATH_MAX] = {0};
-        snprintf(bin_name, PATH_MAX, "%s.a", t->name);
-        vecpush(t->outputs, &bin_name);
-    }
-    if (t->kind == D_LIB) {
-        char bin_name[PATH_MAX] = {0};
-        snprintf(bin_name, PATH_MAX, "%s.so", t->name);
-        vecpush(t->outputs, &bin_name);
-    }
+    char* bin_name = malloc(PATH_MAX+1);
+    if (!bin_name) exit(1);
+    memset(bin_name, 0, PATH_MAX+1);
+
+    if (t->kind == EXE)
+        snprintf(bin_name, PATH_MAX, "build/%s", t->name);
+    if (t->kind == S_LIB)
+        snprintf(bin_name, PATH_MAX, "build/%s.a", t->name);
+    if (t->kind == D_LIB)
+        snprintf(bin_name, PATH_MAX, "build/%s.so", t->name);
+    vecpush(t->outputs, &bin_name);
 
     return 0;
 }
 
 int resolve(Graph* graph) {
     for (size_t i = 0; i < vecsize(graph->nodes); i++) {
-        _resolve_target(graph, *(Target**)vecat(graph->nodes, i));
+        int status = _resolve_target(graph, *(Target**)vecat(graph->nodes, i));
+        if (status == -1)
+            return -1;
     }
 
     return 0;
