@@ -8,6 +8,7 @@
 
 #include "graph.h"
 #include "resolver.h"
+#include "printer.h"
 
 
 Target* _create_object_target(Graph* graph, char* source, char* target) {
@@ -24,7 +25,8 @@ Target* _create_object_target(Graph* graph, char* source, char* target) {
 
 char* _c_to_o(char* build_dir, char* path) {
     char* full = malloc(PATH_MAX);
-    snprintf(full, PATH_MAX, "%s/%s", build_dir, path);
+    int n = snprintf(full, PATH_MAX, "%s/%s", build_dir, path);
+    if (n < 0 || n >= PATH_MAX) { fprintf(stderr, "path too long: %s/%s\n", build_dir, path); return NULL; };
     full[strlen(full)-1] = 'o';
     
     return full;
@@ -35,10 +37,14 @@ int _resolve_file(Graph* graph, Target* t, char* full) {
     char* o_file_out = _c_to_o(t->build, full);
     char* o_file_in = _c_to_o(t->build, full);
 
+    if (!o_file_out || !o_file_in) return -1;
+
     Target* new = _create_object_target(graph, c_file, o_file_out);
     vecpush(t->inputs, &o_file_in);
     vecpush(t->deps, &new);
     vecpush(graph->nodes, &new);
+
+    return 0;
 }
 
 int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
@@ -64,7 +70,7 @@ int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
         // file/dor resolving
         if (S_ISREG(st.st_mode)) {
             if (_resolve_file(graph, t, full) != 0) { 
-                closedir(dir); 
+                closedir(dir);
                 return -1; 
             }
         } 
@@ -76,7 +82,7 @@ int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
         }
     }
 
-    if (closedir(dir) != 0) return -1;
+    if (closedir(dir) != 0) exit(1);
     return 0;
 }
 
@@ -93,12 +99,17 @@ int _resolve_target(Graph* graph, Target* t) {
     if (!bin_name) exit(1);
     memset(bin_name, 0, PATH_MAX+1);
 
-    if (t->kind == EXE)
-        snprintf(bin_name, PATH_MAX, "%s/%s", t->build, t->name);
+    int n = 0;
+
     if (t->kind == S_LIB)
-        snprintf(bin_name, PATH_MAX, "%s/%s.a", t->build, t->name);
-    if (t->kind == D_LIB)
-        snprintf(bin_name, PATH_MAX, "%s/%s.so", t->build, t->name);
+        n = snprintf(bin_name, PATH_MAX, "%s/%s.a", t->build, t->name);
+    else if (t->kind == D_LIB)
+        n = snprintf(bin_name, PATH_MAX, "%s/%s.so", t->build, t->name);
+    else if (t->kind == EXE)
+        n = snprintf(bin_name, PATH_MAX, "%s/%s", t->build, t->name);
+
+    if (n < 0 || n >= PATH_MAX) { fprintf(stderr, "path too long: %s/%s\n", t->build, t->name); return -1; };
+
     vecpush(t->outputs, &bin_name);
 
     return 0;

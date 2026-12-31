@@ -7,5 +7,6 @@ app1 = exe(
     name=name,
     sources=sources,
     includes=includes,
-    cflags=cflags
+    cflags=cflags,
+    build="build"
 )

@@ -82,13 +82,16 @@ int main(int argc, char* argv[]) {
 
     // resolver
     start = clock();
-    resolve(graph);
+    int status = resolve(graph);
     end = clock();
     seconds = (float)(end - start) / CLOCKS_PER_SEC;
     total_time += seconds;
     printf("Resolver...\t%f\n", seconds);
 
     ast_destroy(ast);
+
+    if (status == -1)
+        return -1;
 
     // translater
     start = clock();
