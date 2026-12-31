@@ -141,6 +141,8 @@ void graph_free(Graph* graph) {
 
         // name
         if (t->name) free(t->name);
+        // build
+        if (t->build) free(t->build);
         // deps
         if (t->deps) vecdes(t->deps);
         // sources

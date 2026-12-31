@@ -86,6 +86,17 @@ void _value_set_target(Target* target, ANode* field, Value val) {
             free(target->name);
         target->name = val.data.str;
     }
+    else if (strcmp(name, "build") == 0) {
+        if (val.type != V_STRING) {
+            _value_free(val);
+            printer_syntax_error("Expected string for field \"build\"", field->row, field->col);
+            return;
+        }
+
+        if (target->build)
+            free(target->build);
+        target->build = val.data.str;
+    }
     else if (strcmp(name, "deps") == 0) {
         if (val.type != V_LIST) {
             _value_free(val);

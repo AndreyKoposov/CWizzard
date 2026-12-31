@@ -23,6 +23,7 @@ typedef enum target_kind {
 typedef struct Target {
     int id;
     char* name;
+    char* build;
     TKind kind;
     Vector* sources;        // char*
     Vector* extra;          // char*

@@ -17,7 +17,8 @@ void test_resolver_sources(void) {
                 "\tname=\"app_1\",\n"
                 "\tsources=[\"example\"],\n"
                 "\tincludes=[\"include\"],\n"
-                "\tcflags=[\"-g\", \"-O0\"]\n"
+                "\tcflags=[\"-g\", \"-O0\"],\n"
+                "\tbuild=\"build\"\n"
                 ")\n";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
