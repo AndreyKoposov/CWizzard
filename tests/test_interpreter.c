@@ -584,3 +584,46 @@ void test_interpreter_neg_syntax_empty_list_elem_1(void) {
     CU_ASSERT_PTR_NULL(graph);
     cleanup_program(graph, ast);
 }
+/* #41 */
+void test_interpreter_comments_and_increment(void) {
+    char* str = "name = \"app\""
+                "\n# name + \"_1\""
+                "\nsources = [\"example\"]"
+                "\nincludes = [\"include\"]"
+                "\ncflags = [\"-g\"]"
+                "\n# cflags + [\"-O0\"]"
+                "\n"
+                "\nbuild = \"build\"\n";
+    int st; ANode* ast;
+    Graph* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}
+/* #42 */
+void test_interpreter_eoi_error(void) {
+    char* str = "\nname = \"app_1\"\n"
+                "sources = [\"example\"]\n"
+                "\n"
+                "\n"
+                "includes = [\"include\"]\n"
+                ""
+                "cflags = [\"-g\", \"-O0\"]\n"
+                ""
+                "app1 = exe(\n"
+                "\tname=name,\n"
+                "\tsources=sources,\n"
+                "includes=includes,\n"
+                "\tcflags=cflags,\n"
+                "\tbuild = \"build\"         \n"
+                "\t)\n"
+                "\n"
+                "\n"
+                "app1.build = \"bin\"\n"
+                "\n"
+                "\n"
+                "\n";
+    int st; ANode* ast;
+    Graph* graph = run_program(str, &st, &ast);
+    CU_ASSERT_PTR_NOT_NULL(graph);
+    cleanup_program(graph, ast);
+}

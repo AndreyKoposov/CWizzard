@@ -38,3 +38,5 @@ void test_interpreter_neg_syntax_unclosed_list_1(void);
 void test_interpreter_neg_syntax_trailing_comma_list_1(void);
 void test_interpreter_neg_syntax_trailing_comma_args_1(void);
 void test_interpreter_neg_syntax_empty_list_elem_1(void);
+void test_interpreter_comments_and_increment(void);
+void test_interpreter_eoi_error(void);

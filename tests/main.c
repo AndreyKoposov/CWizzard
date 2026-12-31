@@ -141,6 +141,8 @@ int main() {
     if (!CU_add_test(interpreterS, "#38", test_interpreter_neg_syntax_trailing_comma_list_1)) cleanup();
     if (!CU_add_test(interpreterS, "#39", test_interpreter_neg_syntax_trailing_comma_args_1)) cleanup();
     if (!CU_add_test(interpreterS, "#40", test_interpreter_neg_syntax_empty_list_elem_1)) cleanup();
+    if (!CU_add_test(interpreterS, "#41", test_interpreter_comments_and_increment)) cleanup();
+    if (!CU_add_test(interpreterS, "#42", test_interpreter_eoi_error)) cleanup();
 
     if (!CU_add_test(graphS, "#1", test_graph_cycle)) cleanup();
     if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();

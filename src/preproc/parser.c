@@ -294,7 +294,7 @@ ANode* _for_stmt() {
 ANode* _assign() {
     // field
     ANode* field = _field();
-    // =
+    // = / operator
     Token* assign = _eat_curr();
     // expr
     ANode* expr = _expr();

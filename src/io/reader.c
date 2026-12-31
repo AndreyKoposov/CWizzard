@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "reader.h"
 
@@ -26,7 +27,8 @@ char* reader_read_file(char* path) {
         exit(1);
     }
 
-    char* buffer = malloc(size);
+    char* buffer = malloc(size+1);
+    memset(buffer, 0, size+1);
     if (!buffer) {
         fprintf(stderr, "\nMalloc error\n");
         exit(1);
