@@ -11,6 +11,12 @@
 #include "translater.h"
 
 
+void _btree_print(void* dir, void* ctx) {
+    (void)ctx;
+
+    printf(" %s", *(char**)dir);
+}
+
 void test_resolver_sources(void) {
     // Arrange
     char* str = "app = exe(\n"
@@ -38,7 +44,7 @@ void test_resolver_sources(void) {
         printf("\n%s", cmd);
         free(cmd);
     }
-
+    btreefor(graph->dirs, _btree_print, NULL);
     // Clean up
     vecdes(commands);
     graph_free(graph);

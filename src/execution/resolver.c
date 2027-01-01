@@ -51,6 +51,9 @@ int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
     // open dir
     DIR* dir = opendir(dir_path);
     if (!dir) { perror("opendir"); return -1; }
+    // add dir to required dirs
+    char* required_dir = strdup(dir_path);
+    btreeins(graph->dirs, &required_dir);
     // iter dir
     struct dirent* ent;
     while ((ent = readdir(dir)) != NULL) {
@@ -87,30 +90,36 @@ int _resolve_dir(Graph* graph, Target* t, char* dir_path) {
 }
 
 int _resolve_target(Graph* graph, Target* t) {
-    // deps
+    // sources
     for (size_t i = 0; i < vecsize(t->sources); i++) {
         char* dir_path = *(char**)vecat(t->sources, i);
         if (_resolve_dir(graph, t, dir_path) != 0)
             return -1;
     }
+    // deps -> edges
+    for (size_t i = 0; i < vecsize(t->deps); i++) {
+        Target* dep = *(Target**)vecat(t->deps, i);
+        Edge edge = {t->id, dep->id};
+        vecpush(graph->edges, &edge);
+    }
 
     // output
-    char* bin_name = malloc(PATH_MAX+1);
-    if (!bin_name) exit(1);
-    memset(bin_name, 0, PATH_MAX+1);
+    char* out_name = malloc(PATH_MAX+1);
+    if (!out_name) exit(1);
+    memset(out_name, 0, PATH_MAX+1);
 
     int n = 0;
 
     if (t->kind == S_LIB)
-        n = snprintf(bin_name, PATH_MAX, "%s/%s.a", t->build, t->name);
+        n = snprintf(out_name, PATH_MAX, "%s/%s.a", t->build, t->name);
     else if (t->kind == D_LIB)
-        n = snprintf(bin_name, PATH_MAX, "%s/%s.so", t->build, t->name);
+        n = snprintf(out_name, PATH_MAX, "%s/%s.so", t->build, t->name);
     else if (t->kind == EXE)
-        n = snprintf(bin_name, PATH_MAX, "%s/%s", t->build, t->name);
+        n = snprintf(out_name, PATH_MAX, "%s/%s", t->build, t->name);
 
     if (n < 0 || n >= PATH_MAX) { fprintf(stderr, "path too long: %s/%s\n", t->build, t->name); return -1; };
 
-    vecpush(t->outputs, &bin_name);
+    vecpush(t->outputs, &out_name);
 
     return 0;
 }

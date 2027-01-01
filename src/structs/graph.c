@@ -109,6 +109,11 @@ bool _has_duplicates(Graph* graph) {
     return false;
 }
 
+void _free_tree_str(void* dir, void* ctx) {
+    (void)ctx;
+    free(*(char**)dir);
+}
+
 void graph_print(Graph* graph) {
     for (size_t i = 0; i < vecsize(graph->nodes); i++) {
         Target* t = *(Target**)vecat(graph->nodes, i);
@@ -128,7 +133,7 @@ Graph* graph_create() {
 
     graph->nodes = vector(sizeof(Target*), NULL, NULL);
     graph->edges = vector(sizeof(Edge), NULL, NULL);
-    graph->dirs = vector(sizeof(char*), NULL, NULL);
+    graph->dirs = btree(sizeof(char*), comparator_string, NULL);
     graph->id_count = 0;
 
     return graph;
@@ -179,13 +184,11 @@ void graph_free(Graph* graph) {
         free(t);
     }
     // dirs
-    for (size_t i = 0; i < vecsize(graph->dirs); i++) {
-        char* dir = *(char**)vecat(graph->dirs, i);
-        free(dir);
-    }
+    btreefor(graph->dirs, _free_tree_str, NULL);
+
     vecdes(graph->nodes);
     vecdes(graph->edges);
-    vecdes(graph->dirs);
+    btreedes(graph->dirs);
 
     free(graph);
 }

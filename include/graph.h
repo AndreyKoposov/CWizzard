@@ -2,6 +2,7 @@
 #define GRAPH_H
 
 #include <cstructsv2/structs/vector.h>
+#include <cstructsv2/structs/btree.h>
 
 
 typedef struct _edge {
@@ -12,7 +13,7 @@ typedef struct _edge {
 typedef struct _graph {
     Vector* nodes;
     Vector* edges;
-    Vector* dirs;
+    BTree* dirs;
     int id_count;
 } Graph;
 
