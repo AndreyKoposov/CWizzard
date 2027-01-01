@@ -153,7 +153,7 @@ bool _try_handle_runtime_error(Value error) {
     return error.type != V_ERROR;
 }
 
-Graph* interpret(ANode* head) {
+Graph* interpret(ANode* head, Vector* env) {
     if (!head) return NULL;
     // Helpers init
     init_helpers();
@@ -161,6 +161,12 @@ Graph* interpret(ANode* head) {
     scope = vector(sizeof(Var), NULL, NULL);
     graph = graph_create();
     success = true;
+    // Env
+    if (env)
+    for (size_t i = 0; i < vecsize(env); i++) {
+        Var var = *(Var*)vecat(env, i);
+        vecpush(scope, &var);
+    }
     // Interpretation
     for (size_t i = 0; i < vecsize(head->node.program.children); i++) {
         ANode* node = *(ANode**)vecat(head->node.program.children, i);

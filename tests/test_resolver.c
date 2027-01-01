@@ -28,7 +28,7 @@ void test_resolver_sources(void) {
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
     lexer_parse(str, tokens);
     ANode* ast = parser_parse(tokens);
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Act
     int status = resolve(graph);

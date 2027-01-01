@@ -12,7 +12,7 @@ typedef struct _var {
     Value value;
 } Var;
 
-Graph* interpret(ANode* head);
+Graph* interpret(ANode* head, Vector* env);
 
 
 #endif

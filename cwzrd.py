@@ -1,6 +1,4 @@
-debug = True
-
-if debug:
+if debug == "true":
     cflags=["-g", "-O0"]
 else:
     cflags=["-O3"]

@@ -20,7 +20,7 @@ static Graph* run_program(const char* str, int* lex_status, ANode** out_ast)
     }
     ANode* ast = parser_parse(tokens);
     *out_ast = ast;
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
     lexer_destroy_tokens(tokens);
     return graph;
 }
@@ -46,7 +46,7 @@ void test_interpreter_1(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -65,7 +65,7 @@ void test_interpreter_2(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -86,7 +86,7 @@ void test_interpreter_3(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -106,7 +106,7 @@ void test_interpreter_4(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NULL(graph);
@@ -126,7 +126,7 @@ void test_interpreter_5(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NULL(graph);
@@ -146,7 +146,7 @@ void test_interpreter_6(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -167,7 +167,7 @@ void test_interpreter_7(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NOT_NULL_FATAL(graph);
@@ -187,7 +187,7 @@ void test_interpreter_8(void) {
     ANode* ast = parser_parse(tokens);
 
     // Act
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, NULL);
 
     // Assert
     CU_ASSERT_PTR_NULL_FATAL(graph);

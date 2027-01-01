@@ -1,3 +1,5 @@
+#define _DEFAULT_SOURCE
+
 #include <time.h>
 #include <string.h>
 
@@ -11,7 +13,28 @@
 #include "validator.h"
 
 
-void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* verbose) {
+void _parse_env(int i, int argc, char* argv[], Vector* env) {
+    for (; i < argc; i++) {
+        char* entry = argv[i];
+        char* del = strstr(entry, "=");
+        *del = '\0';
+
+        char* name = entry;
+        char* value = del+1;
+    
+        Value val = {0};
+        val.type = V_STRING;
+        val.data.str = strdup(value);
+
+        Var var = {0};
+        var.name = strdup(name);
+        var.value = val;
+
+        vecpush(env, &var);
+    }
+}
+
+void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* verbose, Vector* env) {
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--verbose") == 0) {
             if (strcmp(argv[i+1], "err") == 0)
@@ -23,13 +46,15 @@ void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* 
             else if (strcmp(argv[i+1], "warn") == 0)
                 *verbose = M_WARNING;
             else {
-                printf("usage: cwzrd <target> [--verbose <mode>] [--dry-run]\n");
+                printf("usage: cwzrd <target> [--verbose <mode>] [--dry-run] [--env <name=value>]\n");
                 exit(1);
             }
             i++;
         }
         else if (strcmp(argv[i], "--dry-run") == 0)
             *dry_run = true;
+        else if (strcmp(argv[i], "--env") == 0)
+            _parse_env(i+1, argc, argv, env);
         else
             *target = argv[i];
     }
@@ -45,8 +70,9 @@ int main(int argc, char* argv[]) {
     char* target;
     bool dry_run = false;
     Verbose verbose = M_WARNING;
+    Vector* env = vector(sizeof(Var), NULL, NULL);
 
-    _parse_args(argc, argv, &target, &dry_run, &verbose);
+    _parse_args(argc, argv, &target, &dry_run, &verbose, env);
 
     printer_set_mode(verbose);
 
@@ -74,7 +100,7 @@ int main(int argc, char* argv[]) {
 
     // interpreter
     start = clock();
-    Graph* graph = interpret(ast);
+    Graph* graph = interpret(ast, env);
     end = clock();
     seconds = (float)(end - start) / CLOCKS_PER_SEC;
     total_time += seconds;
@@ -124,6 +150,7 @@ int main(int argc, char* argv[]) {
         free(cmd);
     }
     vecdes(commands);
+    vecdes(env);
 
     printer_summary();
 
