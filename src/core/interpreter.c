@@ -87,6 +87,9 @@ void _scope_set(Vector* fields, Value val) {
         if (!_graph_contains(val.data.target)) {
             vecpush(graph->nodes, &val.data.target);
         }
+        // target name = var name
+        if (!val.data.target->name)
+            val.data.target->name = strdup(name);
     }
 }
 

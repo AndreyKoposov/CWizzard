@@ -20,7 +20,6 @@ void _btree_print(void* dir, void* ctx) {
 void test_resolver_sources(void) {
     // Arrange
     char* str = "app = exe(\n"
-                "\tname=\"app_1\",\n"
                 "\tsources=[\"example\"],\n"
                 "\tincludes=[\"include\"],\n"
                 "\tcflags=[\"-g\", \"-O0\"],\n"
