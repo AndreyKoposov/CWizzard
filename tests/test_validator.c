@@ -5,10 +5,10 @@
 #include "lexer.h"
 #include "interpreter.h"
 #include "printer.h"
-#include "graph.h"
+#include "validator.h"
 
 
-void test_graph_cycle(void) {
+void test_validator_cycle(void) {
     // Arrange
     char* str = "app1 = exe(name=\"app1\")\napp2 = exe(name=\"app2\")\napp1.deps = [app2]\napp2.deps = [app1]";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -17,7 +17,7 @@ void test_graph_cycle(void) {
     Graph* graph = interpret(ast);
 
     // Act
-    int status = graph_validate(graph);
+    int status = validate(graph);
 
     // Assert
     CU_ASSERT_EQUAL(status, -1);
@@ -27,7 +27,7 @@ void test_graph_cycle(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
-void test_graph_no_cycle(void) {
+void test_validator_no_cycle(void) {
     // Arrange
     char* str = "app1 = exe(name=\"app1\")\napp2 = exe(name=\"app2\")\napp1.deps = [app2]";
     Vector* tokens = vector(sizeof(Token), NULL, NULL);
@@ -36,7 +36,7 @@ void test_graph_no_cycle(void) {
     Graph* graph = interpret(ast);
 
     // Act
-    int status = graph_validate(graph);
+    int status = validate(graph);
 
     // Assert
     CU_ASSERT_EQUAL(status, 0);
@@ -46,7 +46,7 @@ void test_graph_no_cycle(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
-void test_graph_long_cycle(void) {
+void test_validator_long_cycle(void) {
     // Arrange
     char* str = "app4 = exe(name=\"app4\")\n"
                 "app3 = exe(name=\"app3\", deps=[app4])\n"
@@ -59,7 +59,7 @@ void test_graph_long_cycle(void) {
     Graph* graph = interpret(ast);
 
     // Act
-    int status = graph_validate(graph);
+    int status = validate(graph);
 
     // Assert
     CU_ASSERT_EQUAL(status, -1);
@@ -69,7 +69,7 @@ void test_graph_long_cycle(void) {
     ast_destroy(ast);
     lexer_destroy_tokens(tokens);
 }
-void test_graph_duplicates(void) {
+void test_validator_duplicates(void) {
     // Arrange
     char* str = "app1 = exe(name=\"app1\")\n"
                 "app2 = exe(name=\"app1\")\n";
@@ -79,7 +79,7 @@ void test_graph_duplicates(void) {
     Graph* graph = interpret(ast);
 
     // Act
-    int status = graph_validate(graph);
+    int status = validate(graph);
 
     // Assert
     CU_ASSERT_EQUAL(status, -1);

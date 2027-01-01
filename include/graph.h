@@ -45,7 +45,6 @@ void graph_print(Graph* graph);
 Graph* graph_create();
 void graph_free(Graph* graph);
 Target* graph_create_target(Graph* graph);
-int graph_validate(Graph* graph);
 
 
 #endif

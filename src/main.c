@@ -8,6 +8,7 @@
 #include "resolver.h"
 #include "translater.h"
 #include "printer.h"
+#include "validator.h"
 
 
 void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* verbose) {
@@ -32,6 +33,11 @@ void _parse_args(int argc, char* argv[], char** target, bool* dry_run, Verbose* 
         else
             *target = argv[i];
     }
+}
+
+void _error_summary() {
+    printer_summary();
+    exit(1);
 }
 
 int main(int argc, char* argv[]) {
@@ -75,10 +81,10 @@ int main(int argc, char* argv[]) {
     printf("Interpreter...\t%f\n", seconds);
 
     if (!graph)
-        return -1;
+        _error_summary();
 
-    if (graph_validate(graph) == -1)
-        return -1;
+    if (validate(graph) == -1)
+        _error_summary();
 
     // resolver
     start = clock();
@@ -91,7 +97,7 @@ int main(int argc, char* argv[]) {
     ast_destroy(ast);
 
     if (status == -1)
-        return -1;
+        _error_summary();
 
     // translater
     start = clock();

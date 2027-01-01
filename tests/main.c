@@ -6,7 +6,7 @@
 #include "test_lexer.h"
 #include "test_parser.h"
 #include "test_interpreter.h"
-#include "test_graph.h"
+#include "test_validator.h"
 #include "test_resolver.h"
 
 #include "printer.h"
@@ -21,7 +21,7 @@ int main() {
     CU_pSuite lexerS = NULL;
     CU_pSuite parserS = NULL;
     CU_pSuite interpreterS = NULL;
-    CU_pSuite graphS = NULL;
+    CU_pSuite validatorS = NULL;
     CU_pSuite resolverS = NULL;
 
     int parser_file = open("parser.txt", O_CREAT | O_TRUNC);
@@ -35,8 +35,8 @@ int main() {
     if (parserS == NULL) cleanup();
     interpreterS = CU_add_suite("Interpreter", NULL, NULL);
     if (interpreterS == NULL) cleanup();
-    graphS = CU_add_suite("Graph", NULL, NULL);
-    if (graphS == NULL) cleanup();
+    validatorS = CU_add_suite("Graph", NULL, NULL);
+    if (validatorS == NULL) cleanup();
     resolverS = CU_add_suite("Resolver", NULL, NULL);
     if (resolverS == NULL) cleanup();
 
@@ -144,10 +144,10 @@ int main() {
     if (!CU_add_test(interpreterS, "#41", test_interpreter_comments_and_increment)) cleanup();
     if (!CU_add_test(interpreterS, "#42", test_interpreter_eoi_error)) cleanup();
 
-    if (!CU_add_test(graphS, "#1", test_graph_cycle)) cleanup();
-    if (!CU_add_test(graphS, "#2", test_graph_no_cycle)) cleanup();
-    if (!CU_add_test(graphS, "#3", test_graph_long_cycle)) cleanup();
-    if (!CU_add_test(graphS, "#4", test_graph_duplicates)) cleanup();
+    if (!CU_add_test(validatorS, "#1", test_validator_cycle)) cleanup();
+    if (!CU_add_test(validatorS, "#2", test_validator_no_cycle)) cleanup();
+    if (!CU_add_test(validatorS, "#3", test_validator_long_cycle)) cleanup();
+    if (!CU_add_test(validatorS, "#4", test_validator_duplicates)) cleanup();
 
     if (!CU_add_test(resolverS, "#1", test_resolver_sources)) cleanup();
 
