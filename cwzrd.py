@@ -1,12 +1,11 @@
-name = "app_1"
-sources = ["example"]
-includes = ["include"]
-cflags = ["-g", "-O0"]
+debug = True
+
+if debug:
+    cflags=["-g", "-O0"]
+else:
+    cflags=["-O3"]
 
 app1 = exe(
-    name=name,
-    sources=sources,
-    includes=includes,
-    cflags=cflags,
-    build="build"
+    name="app_1",
+    cflags=cflags
 )

@@ -10,6 +10,10 @@
 
 
 void _set_list_of_string_field(Vector* strings, Vector* list, size_t row, size_t col) {
+    for (size_t i = 0; i < vecsize(strings); i++) {
+        char* s = *(char**)vecat(strings, i);
+        free(s);
+    }
     veccle(strings);
 
     for (size_t i = 0; i < vecsize(list); i++) {

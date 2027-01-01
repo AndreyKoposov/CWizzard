@@ -1,3 +1,5 @@
+#define _DEFAULT_SOURCE
+
 #include <string.h>
 
 #include "builtins.h"
@@ -12,7 +14,16 @@ Value _exe_helper(Graph* graph, Vector* args) {
     value.data.target->kind = EXE;
 
     // SETUP
-
+    // build
+    value.data.target->build = strdup("build");
+    // srcs
+    char* src_dir = strdup("example");
+    vecpush(value.data.target->sources, &src_dir);
+    // includes
+    char* header_dir = strdup("include");
+    vecpush(value.data.target->includes, &header_dir);
+    
+    // args
     _value_set_target_args(value.data.target, args);
 
     return value;

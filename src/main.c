@@ -83,7 +83,15 @@ int main(int argc, char* argv[]) {
     if (!graph)
         _error_summary();
 
-    if (validate(graph) == -1)
+    // validator
+    start = clock();
+    int is_valid = validate(graph);
+    end = clock();
+    seconds = (float)(end - start) / CLOCKS_PER_SEC;
+    total_time += seconds;
+    printf("Validator...\t%f\n", seconds);
+
+    if (is_valid != 0)
         _error_summary();
 
     // resolver
