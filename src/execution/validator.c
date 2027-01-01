@@ -102,6 +102,18 @@ bool _has_duplicates(Graph* graph) {
     return false;
 }
 
+bool _has_invalid_nodes(Graph* graph) {
+    for (size_t i = 0; i < vecsize(graph->nodes); i++) {
+        Target* t = *(Target**)vecat(graph->nodes, i);
+        
+        if (!t->build) return true;
+        if (!t->name) return true;
+        if (vecsize(t->sources) == 0) return true;
+    }
+
+    return false;
+}
+
 int validate(Graph* graph) {
     int status = 0;
 
@@ -113,7 +125,8 @@ int validate(Graph* graph) {
 
     if (_not_null(graph) &&
         _has_no_cycle(graph) &&
-        !_has_duplicates(graph)) 
+        !_has_duplicates(graph) &&
+        !_has_invalid_nodes(graph)) 
         status = 0;
     else
         status = -1;

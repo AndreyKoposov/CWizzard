@@ -35,7 +35,7 @@ int main() {
     if (parserS == NULL) cleanup();
     interpreterS = CU_add_suite("Interpreter", NULL, NULL);
     if (interpreterS == NULL) cleanup();
-    validatorS = CU_add_suite("Graph", NULL, NULL);
+    validatorS = CU_add_suite("Validator", NULL, NULL);
     if (validatorS == NULL) cleanup();
     resolverS = CU_add_suite("Resolver", NULL, NULL);
     if (resolverS == NULL) cleanup();
