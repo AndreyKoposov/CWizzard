@@ -56,6 +56,11 @@ void _scope_set(Vector* fields, Value val) {
         if (streq(var->name, name)) {
             // Если переменная это цель, то копируем данные
             if (var->value.type == V_TARGET) {
+                // запрещаем запись в переменную, есл она - target
+                if (vecsize(fields) < 2) {
+                    _raise_error("Target reassign", node->row, node->col);
+                    return;
+                }
                 ANode* field = *(ANode**)vecat(fields, 1);
                 _value_set_target(var->value.data.target, field, _value_deepcopy(val));
                 _value_free(val);
